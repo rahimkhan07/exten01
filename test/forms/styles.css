@@ -1,0 +1,17 @@
+body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; background: #f8fafc; color: #0f172a; }
+h1 { font-size: 22px; }
+h2 { font-size: 16px; margin: 24px 0 10px; color: #334155; }
+p.note { font-size: 13px; color: #64748b; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.row { display: flex; gap: 16px; margin-bottom: 14px; }
+.row > div { flex: 1; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #475569; }
+input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #3b82f6; border-color: #3b82f6; }
+.nav a { margin-right: 12px; font-size: 13px; color: #2563eb; }
+fieldset { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin: 0 0 14px; }
+legend { font-weight: 700; padding: 0 8px; font-size: 14px; }
+.check-label { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; }
+.check-label input { width: auto; }
+.hidden { display: none; }
+button.add-btn { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FormPilot AI — Test Suite</title>
+  <link rel="stylesheet" href="forms/styles.css" />
+</head>
+<body>
+  <h1>FormPilot AI — Local Test Suite</h1>
+  <p class="note">
+    Serve this directory over localhost so the content script runs:
+    <code>python -m http.server 8080</code> from <code>c:\node\exten01</code>, then open
+    <code>http://localhost:8080/test/</code>.
+  </p>
+
+  <div class="card">
+    <h2>Forms</h2>
+    <ul style="line-height:2.2;font-size:14px">
+      <li><a href="forms/registration.html">Basic registration</a> — labels, autocomplete, password fields (must be skipped)</li>
+      <li><a href="forms/contact.html">Contact form</a> — placeholder-only labels, textarea, select, checkbox</li>
+      <li><a href="forms/student.html">Student registration</a> — education fields, guardian contact, OTP field (must be skipped)</li>
+      <li><a href="forms/dropdowns.html">Dropdowns &amp; checkboxes</a> — select value/text/substring matching, radios</li>
+      <li><a href="forms/dynamic.html">Dynamically generated</a> — late-injected fields (use Rescan after injection)</li>
+      <li><a href="forms/duplicates.html">Duplicate field names</a> — same name/id multiple times, ambiguous pairs</li>
+      <li><a href="testform.html">Job application</a> — full matcher coverage + synonym labels + mapping demo</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Automated tests</h2>
+    <ul style="line-height:2.2;font-size:14px">
+      <li><code>node test/matcher.test.js</code> — field matching &amp; synonyms (label → profile key)</li>
+      <li><code>node test/storage.test.js</code> — multi-profile storage, mappings CRUD, history (mocked chrome.storage)</li>
+    </ul>
+  </div>
+</body>
+</html>

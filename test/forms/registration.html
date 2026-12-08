@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Basic Registration Form — FormPilot Test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <a href="registration.html">Registration</a>
+    <a href="contact.html">Contact</a>
+    <a href="student.html">Student</a>
+    <a href="dropdowns.html">Dropdowns &amp; Checkboxes</a>
+    <a href="dynamic.html">Dynamic</a>
+    <a href="duplicates.html">Duplicates</a>
+    <a href="../testform.html">Job Application</a>
+  </div>
+
+  <h1>Basic Registration Form</h1>
+  <p class="note">Exercises: simple labels, autocomplete attributes, a password field (must be SKIPPED), and a confirm-email duplicate.</p>
+
+  <div class="card">
+    <h2>Create Account</h2>
+    <div class="row">
+      <div>
+        <label for="r-fn">First Name</label>
+        <input id="r-fn" name="first_name" autocomplete="given-name" />
+      </div>
+      <div>
+        <label for="r-ln">Last Name</label>
+        <input id="r-ln" name="last_name" autocomplete="family-name" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="r-em">Email</label>
+        <input id="r-em" name="email" type="email" autocomplete="email" />
+      </div>
+      <div>
+        <label for="r-em2">Confirm Email</label>
+        <input id="r-em2" name="confirm_email" type="email" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="r-ph">Mobile Phone</label>
+        <input id="r-ph" name="mobile" type="tel" autocomplete="tel" />
+      </div>
+      <div>
+        <label for="r-dob">Date of Birth</label>
+        <input id="r-dob" name="dob" type="date" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="r-pass">Choose Password</label>
+        <input id="r-pass" name="password" type="password" autocomplete="new-password" />
+      </div>
+      <div>
+        <label for="r-pass2">Confirm Password</label>
+        <input id="r-pass2" name="confirm_password" type="password" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="r-city">City</label>
+        <input id="r-city" name="city" autocomplete="address-level2" />
+      </div>
+      <div>
+        <label for="r-zip">Postal Code</label>
+        <input id="r-zip" name="postal" autocomplete="postal-code" />
+      </div>
+    </div>
+  </div>
+</body>
+</html>

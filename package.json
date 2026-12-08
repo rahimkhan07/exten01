@@ -1,0 +1,15 @@
+{
+  "name": "formpilot-ai",
+  "version": "1.0.0",
+  "description": "FormPilot AI — premium AI-powered form-filling Chrome extension (Fill Smarter. Save Time.)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node test/matcher.test.js && node test/storage.test.js",
+    "backend": "node backend/server.js",
+    "serve-tests": "python -m http.server 8080"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

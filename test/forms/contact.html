@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Contact Form — FormPilot Test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <a href="registration.html">Registration</a>
+    <a href="contact.html">Contact</a>
+    <a href="student.html">Student</a>
+    <a href="dropdowns.html">Dropdowns &amp; Checkboxes</a>
+    <a href="dynamic.html">Dynamic</a>
+    <a href="duplicates.html">Duplicates</a>
+    <a href="../testform.html">Job Application</a>
+  </div>
+
+  <h1>Contact Form</h1>
+  <p class="note">Exercises: placeholder-only labels (no &lt;label&gt;), textarea, select, checkbox consent.</p>
+
+  <div class="card">
+    <h2>Get in Touch</h2>
+    <!-- No <label> elements — matcher must rely on placeholders/name attributes -->
+    <div class="row">
+      <input name="fullname" type="text" placeholder="Your full name" aria-label="Full name" />
+      <input name="email_address" type="email" placeholder="Your email address" aria-label="Email address" />
+    </div>
+    <div class="row">
+      <input name="phone_number" type="tel" placeholder="Phone number" aria-label="Phone number" />
+      <input name="company_name" type="text" placeholder="Company (optional)" aria-label="Company" />
+    </div>
+    <div class="row">
+      <input name="subject" type="text" placeholder="Subject" />
+      <select name="topic" aria-label="Topic">
+        <option value="">Choose a topic…</option>
+        <option value="General">General</option>
+        <option value="Support">Support</option>
+        <option value="Sales">Sales</option>
+      </select>
+    </div>
+    <label for="c-msg">Message</label>
+    <textarea id="c-msg" name="message" rows="5" placeholder="How can we help?"></textarea>
+
+    <div class="row" style="margin-top:14px">
+      <label class="check-label" for="c-agree">
+        <input type="checkbox" id="c-agree" name="agree_to_terms" />
+        I agree to be contacted about my enquiry
+      </label>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Registration Form — FormPilot Test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <a href="registration.html">Registration</a>
+    <a href="contact.html">Contact</a>
+    <a href="student.html">Student</a>
+    <a href="dropdowns.html">Dropdowns &amp; Checkboxes</a>
+    <a href="dynamic.html">Dynamic</a>
+    <a href="duplicates.html">Duplicates</a>
+    <a href="../testform.html">Job Application</a>
+  </div>
+
+  <h1>Student Registration</h1>
+  <p class="note">Exercises: education fields, guardian contact, address block, select for degree level, date input, OTP-style field (must be SKIPPED).</p>
+
+  <div class="card">
+    <fieldset>
+      <legend>Student Details</legend>
+      <div class="row">
+        <div>
+          <label for="s-fn">Student First Name</label>
+          <input id="s-fn" name="student_first_name" />
+        </div>
+        <div>
+          <label for="s-ln">Student Last Name</label>
+          <input id="s-ln" name="student_last_name" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="s-dob">Date of Birth</label>
+          <input id="s-dob" name="date_of_birth" type="date" />
+        </div>
+        <div>
+          <label for="s-email">Student Email</label>
+          <input id="s-email" name="student_email" type="email" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="s-deg">Degree Level</label>
+          <select id="s-deg" name="degree_level">
+            <option value="">Select…</option>
+            <option value="High School Diploma">High School Diploma</option>
+            <option value="Bachelor's Degree">Bachelor's Degree</option>
+            <option value="Master's Degree">Master's Degree</option>
+            <option value="PhD / Doctorate">PhD / Doctorate</option>
+          </select>
+        </div>
+        <div>
+          <label for="s-major">Field of Study / Major</label>
+          <input id="s-major" name="major" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="s-gpa">GPA</label>
+          <input id="s-gpa" name="gpa" />
+        </div>
+        <div>
+          <label for="s-grad">Expected Graduation Year</label>
+          <input id="s-grad" name="graduation_year" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="s-skills">Skills</label>
+          <input id="s-skills" name="skills" placeholder="Comma-separated" />
+        </div>
+        <div>
+          <label for="s-otp">Verification Code</label>
+          <input id="s-otp" name="otp_code" placeholder="6-digit SMS code" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Home Address</legend>
+      <div class="row">
+        <div>
+          <label for="s-addr">Residential Address</label>
+          <input id="s-addr" name="residential_address" autocomplete="street-address" />
+        </div>
+        <div>
+          <label for="s-city2">City</label>
+          <input id="s-city2" name="home_city" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="s-st">State / Province</label>
+          <input id="s-st" name="home_state" />
+        </div>
+        <div>
+          <label for="s-zip2">ZIP / Postal Code</label>
+          <input id="s-zip2" name="home_zip" autocomplete="postal-code" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Guardian Contact</legend>
+      <div class="row">
+        <div>
+          <label for="g-name">Guardian Full Name</label>
+          <input id="g-name" name="guardian_name" />
+        </div>
+        <div>
+          <label for="g-phone">Guardian Phone</label>
+          <input id="g-phone" name="guardian_phone" type="tel" />
+        </div>
+      </div>
+    </fieldset>
+  </div>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormPilot AI</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════ -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17l10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12l10 5 10-5" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">FormPilot <span class="brand-ai">AI</span></span>
+        <span class="brand-tag">Fill Smarter. Save Time.</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-settings" title="Settings &amp; Profile">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="3" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="#94a3b8" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════
+       PROFILE SWITCHER (Feature 6)
+  ══════════════════════════════════════════════════ -->
+  <div class="profile-switcher" id="profile-switcher">
+    <div class="ps-label">Filling as</div>
+    <div class="ps-select-wrap">
+      <select class="ps-select" id="profile-select" title="Choose which profile to use"></select>
+      <svg class="ps-caret" width="12" height="12" viewBox="0 0 24 24" fill="none">
+        <path d="M6 9l6 6 6-6" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       PROFILE COMPLETENESS BANNER
+  ══════════════════════════════════════════════════ -->
+  <div class="completeness-bar" id="completeness-bar">
+    <div class="completeness-info">
+      <span class="completeness-label">Profile Strength</span>
+      <span class="completeness-pct" id="completeness-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <p class="completeness-hint" id="completeness-hint">Complete your profile for better autofill results</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════ -->
+  <main class="main">
+
+    <!-- Current page status -->
+    <div class="page-status" id="page-status">
+      <div class="status-icon status-scanning" id="status-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="spin">
+          <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#3b82f6" stroke-width="2"/>
+          <path d="M12 7v5l3 3" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="status-text">
+        <span class="status-title" id="status-title">Scanning page…</span>
+        <span class="status-sub"   id="status-sub">Detecting form fields</span>
+      </div>
+      <div class="status-badge" id="status-badge" style="display:none">
+        <span id="badge-count">0</span>
+      </div>
+    </div>
+
+    <!-- ── Fill actions (Feature 4) ─────────────────── -->
+    <div class="fill-actions" id="fill-actions" style="display:none">
+      <button class="btn-primary" id="btn-autofill" disabled>
+        <span class="btn-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"
+                  stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="btn-label" id="btn-autofill-label">Fill Selected</span>
+        <span class="btn-count" id="btn-field-count" style="display:none">0</span>
+      </button>
+      <button class="btn-cancel" id="btn-cancel">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+          <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Cancel
+      </button>
+    </div>
+
+    <p class="no-submit-note" id="no-submit-note" style="display:none">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#475569" stroke-width="2" stroke-linejoin="round"/></svg>
+      FormPilot fills fields only — it never submits the form for you.
+    </p>
+
+    <!-- ── Secondary actions ─────────────────────── -->
+    <div class="action-row">
+      <button class="btn-secondary" id="btn-scan">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <circle cx="11" cy="11" r="8" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M21 21l-4.35-4.35" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Rescan
+      </button>
+      <button class="btn-secondary" id="btn-overlay">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="18" height="18" rx="3" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M9 9h6M9 12h4M9 15h5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Overlay
+      </button>
+      <button class="btn-secondary" id="btn-clear">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M18 6L6 18M6 6l12 12" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Clear
+      </button>
+    </div>
+
+    <!-- ── Smart Form Preview (Feature 4) ─────────────── -->
+    <div class="preview-section" id="preview-section" style="display:none">
+      <div class="preview-head">
+        <span class="section-title">Fill Preview</span>
+        <div class="preview-head-actions">
+          <button class="mini-btn" id="btn-select-all">All</button>
+          <button class="mini-btn" id="btn-select-none">None</button>
+        </div>
+      </div>
+      <div class="preview-cols">
+        <span class="pc-label">Field</span>
+        <span class="pc-match">Match</span>
+        <span class="pc-val">Value</span>
+        <span class="pc-conf">Conf.</span>
+        <span class="pc-on">On</span>
+      </div>
+      <ul class="preview-list" id="preview-list"></ul>
+    </div>
+
+    <!-- ── Matched fields summary (legacy list kept for scan-only view) ── -->
+    <div class="fields-section" id="fields-section" style="display:none">
+      <div class="section-header">
+        <span class="section-title">Matched Fields</span>
+        <span class="section-badge" id="matched-count-badge">0</span>
+      </div>
+    </div>
+
+    <!-- ── Unmatched fields: map inline (Feature 5) ──── -->
+    <div class="unmatched-section" id="unmatched-section" style="display:none">
+      <div class="section-header">
+        <span class="section-title unmatched-title">Unmatched Fields</span>
+        <span class="section-badge badge-grey" id="unmatched-count-badge">0</span>
+      </div>
+      <ul class="field-list" id="unmatched-list"></ul>
+    </div>
+
+    <!-- ── Inline mapping modal (Feature 5) ──────────── -->
+    <div class="map-modal" id="map-modal" style="display:none">
+      <div class="map-modal-card">
+        <div class="map-modal-title">Map Field</div>
+        <div class="map-modal-field">
+          <span class="field-label">Website field</span>
+          <div class="map-label-chip" id="map-field-label">—</div>
+        </div>
+        <div class="map-modal-field">
+          <label class="field-label" for="map-key-select">Maps to profile field</label>
+          <select class="field-input map-select" id="map-key-select"></select>
+        </div>
+        <div class="map-modal-actions">
+          <button class="btn-secondary-sm" id="btn-map-cancel">Cancel</button>
+          <button class="btn-save-sm" id="btn-map-save">Save Mapping</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Empty state ────────────────────────────── -->
+    <div class="empty-state" id="empty-state" style="display:none">
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="5" width="18" height="14" rx="2" stroke="#334155" stroke-width="1.5"/>
+          <path d="M8 10h8M8 14h5" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="empty-title">No forms detected</p>
+      <p class="empty-sub">Navigate to a page with a form, then click Scan.</p>
+    </div>
+
+    <!-- ── No profile state ───────────────────────── -->
+    <div class="no-profile-state" id="no-profile-state" style="display:none">
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="#334155" stroke-width="1.5"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="empty-title">Profile not set up</p>
+      <p class="empty-sub">Add your info once — fill any form in seconds.</p>
+      <button class="btn-setup" id="btn-setup-profile">Set Up Profile</button>
+    </div>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-history" id="footer-history">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#475569" stroke-width="2"/>
+        <path d="M12 6v6l4 2" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span id="history-label">No fills yet</span>
+    </div>
+    <button class="footer-link" id="btn-open-options">Manage Profile →</button>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════
+       TOAST
+  ══════════════════════════════════════════════════ -->
+  <div class="popup-toast" id="popup-toast" style="display:none"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

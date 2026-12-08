@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormPilot AI — Profile & Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17l10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12l10 5 10-5" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">FormPilot <span class="brand-ai">AI</span></div>
+        <div class="brand-ver">v1.0.0</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="personal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Personal
+      </button>
+      <button class="nav-item" data-tab="address">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/></svg>
+        Address
+      </button>
+      <button class="nav-item" data-tab="professional">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke="currentColor" stroke-width="2"/><path d="M12 12v4M10 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Professional
+      </button>
+      <button class="nav-item" data-tab="education">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12v5c0 1.657 2.686 3 6 3s6-1.343 6-3v-5" stroke="currentColor" stroke-width="2"/></svg>
+        Education
+      </button>
+      <button class="nav-item" data-tab="online">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20" stroke="currentColor" stroke-width="2"/></svg>
+        Online
+      </button>
+      <button class="nav-item" data-tab="extras">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Extras
+      </button>
+      <button class="nav-item" data-tab="resume">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 18v-6M9 15l3 3 3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Resume
+      </button>
+      <button class="nav-item" data-tab="preview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg>
+        Preview
+      </button>
+      <button class="nav-item" data-tab="profiles">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="2"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="9" r="2.5" stroke="currentColor" stroke-width="2"/><path d="M16 14.5c2.8.3 6 1.7 6 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Profiles
+      </button>
+      <button class="nav-item" data-tab="mappings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Mappings
+      </button>
+
+      <div class="nav-divider"></div>
+
+      <button class="nav-item" data-tab="settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="2"/></svg>
+        Settings
+      </button>
+      <button class="nav-item" data-tab="history">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        History
+      </button>
+    </nav>
+
+    <!-- Completeness widget -->
+    <div class="sidebar-completeness">
+      <div class="sc-header">
+        <span>Profile Strength</span>
+        <span class="sc-pct" id="sc-pct">0%</span>
+      </div>
+      <div class="sc-track">
+        <div class="sc-fill" id="sc-fill" style="width:0%"></div>
+      </div>
+      <p class="sc-hint" id="sc-hint">Fill in your details to get started</p>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════ -->
+  <div class="content">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Personal Information</div>
+      <div class="topbar-actions">
+        <button class="btn-save" id="btn-save">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" stroke="white" stroke-width="2"/><path d="M17 21v-8H7v8M7 3v5h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Save Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- Save banner -->
+    <div class="save-banner" id="save-banner" style="display:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Profile saved — FormPilot AI is ready to fill your forms
+    </div>
+
+    <!-- ── TAB: PERSONAL ──────────────────────────────────── -->
+    <section class="tab-pane active" id="tab-personal">
+      <div class="section-intro">
+        <h2 class="section-heading">Personal Information</h2>
+        <p class="section-desc">Your basic identity details used across all forms</p>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label">First Name</label>
+          <input type="text" class="field-input" id="f-firstName" placeholder="John" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Last Name</label>
+          <input type="text" class="field-input" id="f-lastName" placeholder="Doe" autocomplete="off" />
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">Full Name <span class="field-hint">Auto-generated if left blank</span></label>
+          <input type="text" class="field-input" id="f-fullName" placeholder="John Doe" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Primary Email</label>
+          <input type="email" class="field-input" id="f-email" placeholder="john@example.com" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Alternate Email</label>
+          <input type="email" class="field-input" id="f-emailAlt" placeholder="backup@example.com" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Primary Phone</label>
+          <input type="tel" class="field-input" id="f-phone" placeholder="+1 (555) 000-0000" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Alternate Phone</label>
+          <input type="tel" class="field-input" id="f-phoneAlt" placeholder="+1 (555) 000-0001" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Date of Birth</label>
+          <input type="date" class="field-input" id="f-dateOfBirth" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Gender</label>
+          <select class="field-input field-select" id="f-gender">
+            <option value="">Select…</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Non-binary">Non-binary</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Nationality</label>
+          <input type="text" class="field-input" id="f-nationality" placeholder="American" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: ADDRESS ───────────────────────────────────── -->
+    <section class="tab-pane" id="tab-address">
+      <div class="section-intro">
+        <h2 class="section-heading">Address Details</h2>
+        <p class="section-desc">Home and mailing addresses for shipping and billing forms</p>
+      </div>
+      <div class="subsection-title">Primary Address</div>
+      <div class="form-grid">
+        <div class="field-group field-full">
+          <label class="field-label">Street Address</label>
+          <input type="text" class="field-input" id="f-address1" placeholder="123 Main Street" autocomplete="off" />
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">Address Line 2 <span class="field-hint">Apt, suite, floor…</span></label>
+          <input type="text" class="field-input" id="f-address2" placeholder="Apt 4B" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">City</label>
+          <input type="text" class="field-input" id="f-city" placeholder="New York" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">State / Province</label>
+          <input type="text" class="field-input" id="f-state" placeholder="NY" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">ZIP / Postal Code</label>
+          <input type="text" class="field-input" id="f-zip" placeholder="10001" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Country</label>
+          <input type="text" class="field-input" id="f-country" placeholder="United States" autocomplete="off" />
+        </div>
+      </div>
+      <div class="subsection-title" style="margin-top:28px">Mailing Address <span class="field-hint">(optional — if different)</span></div>
+      <div class="form-grid">
+        <div class="field-group field-full">
+          <label class="field-label">Street Address</label>
+          <input type="text" class="field-input" id="f-mailingAddress1" placeholder="456 Oak Avenue" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">City</label>
+          <input type="text" class="field-input" id="f-mailingCity" placeholder="Brooklyn" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">State / Province</label>
+          <input type="text" class="field-input" id="f-mailingState" placeholder="NY" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">ZIP / Postal Code</label>
+          <input type="text" class="field-input" id="f-mailingZip" placeholder="11201" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Country</label>
+          <input type="text" class="field-input" id="f-mailingCountry" placeholder="United States" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: PROFESSIONAL ──────────────────────────────── -->
+    <section class="tab-pane" id="tab-professional">
+      <div class="section-intro">
+        <h2 class="section-heading">Professional Details</h2>
+        <p class="section-desc">Work history and career information for job applications</p>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label">Job Title</label>
+          <input type="text" class="field-input" id="f-jobTitle" placeholder="Senior Software Engineer" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Company / Employer</label>
+          <input type="text" class="field-input" id="f-company" placeholder="Acme Corp" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Department</label>
+          <input type="text" class="field-input" id="f-department" placeholder="Engineering" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Industry</label>
+          <input type="text" class="field-input" id="f-industry" placeholder="Technology" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Work Experience <span class="field-hint">years</span></label>
+          <input type="text" class="field-input" id="f-yearsExperience" placeholder="8" autocomplete="off" />
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">LinkedIn Profile URL</label>
+          <input type="url" class="field-input" id="f-linkedIn" placeholder="https://linkedin.com/in/johndoe" autocomplete="off" />
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">Portfolio URL</label>
+          <input type="url" class="field-input" id="f-portfolio" placeholder="https://johndoe.dev" autocomplete="off" />
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">Personal Website</label>
+          <input type="url" class="field-input" id="f-website" placeholder="https://johndoe.com" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: EDUCATION ─────────────────────────────────── -->
+    <section class="tab-pane" id="tab-education">
+      <div class="section-intro">
+        <h2 class="section-heading">Education</h2>
+        <p class="section-desc">Academic background for student and graduate applications</p>
+      </div>
+      <div class="form-grid">
+        <div class="field-group field-full">
+          <label class="field-label">University / College</label>
+          <input type="text" class="field-input" id="f-university" placeholder="MIT" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Degree</label>
+          <select class="field-input field-select" id="f-degree">
+            <option value="">Select…</option>
+            <option value="High School Diploma">High School Diploma</option>
+            <option value="Associate's Degree">Associate's Degree</option>
+            <option value="Bachelor's Degree">Bachelor's Degree</option>
+            <option value="Master's Degree">Master's Degree</option>
+            <option value="PhD / Doctorate">PhD / Doctorate</option>
+            <option value="Professional Degree">Professional Degree</option>
+            <option value="Certificate">Certificate</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Field of Study / Major</label>
+          <input type="text" class="field-input" id="f-fieldOfStudy" placeholder="Computer Science" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Graduation Year</label>
+          <input type="text" class="field-input" id="f-graduationYear" placeholder="2022" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">GPA</label>
+          <input type="text" class="field-input" id="f-gpa" placeholder="3.8" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: ONLINE ────────────────────────────────────── -->
+    <section class="tab-pane" id="tab-online">
+      <div class="section-intro">
+        <h2 class="section-heading">Online Presence</h2>
+        <p class="section-desc">Social and developer profiles used in applications and signups</p>
+      </div>
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label">Username / Handle</label>
+          <input type="text" class="field-input" id="f-username" placeholder="johndoe42" autocomplete="off" />
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">Twitter / X Profile</label>
+          <input type="url" class="field-input" id="f-twitter" placeholder="https://twitter.com/johndoe" autocomplete="off" />
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">GitHub Profile</label>
+          <input type="url" class="field-input" id="f-github" placeholder="https://github.com/johndoe" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: EXTRAS ────────────────────────────────────── -->
+    <section class="tab-pane" id="tab-extras">
+      <div class="section-intro">
+        <h2 class="section-heading">Extras & Long-Form Text</h2>
+        <p class="section-desc">Bio, cover letter, skills and other text for applications and profiles</p>
+      </div>
+      <div class="form-grid">
+        <div class="field-group field-full">
+          <label class="field-label">Short Bio / Summary <span class="field-char" id="char-bio">0</span></label>
+          <textarea class="field-input field-textarea" id="f-bio" rows="3" placeholder="A brief professional bio used on profiles and applications…"></textarea>
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">Cover Letter <span class="field-char" id="char-coverLetter">0</span></label>
+          <textarea class="field-input field-textarea" id="f-coverLetter" rows="6" placeholder="Your default cover letter. FormPilot will use this for cover letter fields…"></textarea>
+        </div>
+        <div class="field-group field-full">
+          <label class="field-label">Skills <span class="field-hint">Comma-separated</span></label>
+          <input type="text" class="field-input" id="f-skills" placeholder="JavaScript, React, Node.js, Python, AWS" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Languages</label>
+          <input type="text" class="field-input" id="f-languages" placeholder="English, Spanish" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">References</label>
+          <input type="text" class="field-input" id="f-references" placeholder="Available upon request" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: RESUME ────────────────────────────────────── -->
+    <section class="tab-pane" id="tab-resume">
+      <div class="section-intro">
+        <h2 class="section-heading">Resume Reference</h2>
+        <p class="section-desc">Attach a reference to your resume file. FormPilot stores metadata only — the file itself never leaves your device.</p>
+      </div>
+
+      <div class="resume-drop" id="resume-drop">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+          <path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <p class="resume-drop-title">Drop your resume here</p>
+        <p class="resume-drop-sub">or <button class="link-btn" id="btn-browse">browse files</button> — PDF, DOC, DOCX</p>
+        <input type="file" id="resume-file" accept=".pdf,.doc,.docx,.rtf,.txt" style="display:none" />
+      </div>
+
+      <div class="resume-info" id="resume-info" style="display:none">
+        <div class="resume-info-icon">📄</div>
+        <div class="resume-info-body">
+          <div class="resume-info-name" id="resume-name">resume.pdf</div>
+          <div class="resume-info-meta" id="resume-meta">PDF · 120 KB · added Jan 1, 2026</div>
+        </div>
+        <button class="btn-danger" id="btn-remove-resume">Remove</button>
+      </div>
+
+      <p class="privacy-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/></svg>
+        Stored locally as a reference only — no file contents are uploaded or sent anywhere.
+      </p>
+    </section>
+
+    <!-- ── TAB: PREVIEW ────────────────────────────────────── -->
+    <section class="tab-pane" id="tab-preview">
+      <div class="section-intro">
+        <h2 class="section-heading">Profile Preview</h2>
+        <p class="section-desc">A read-only view of everything FormPilot will use to fill forms</p>
+      </div>
+
+      <div class="preview-actions">
+        <button class="btn-secondary-lg" id="btn-export">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/></svg>
+          Export Profile
+        </button>
+        <button class="btn-secondary-lg" id="btn-import">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 15V3m0 0L8 7m4-4l4 4" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/></svg>
+          Import Profile
+        </button>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none" />
+      </div>
+
+      <div id="preview-container"></div>
+    </section>
+
+    <!-- ── TAB: PROFILES (Feature 6) ───────────────────────── -->
+    <section class="tab-pane" id="tab-profiles">
+      <div class="section-intro">
+        <h2 class="section-heading">Profiles</h2>
+        <p class="section-desc">Create profiles for different contexts — personal, professional, student, or anything else — and switch between them when filling forms</p>
+      </div>
+
+      <div class="profile-new-row">
+        <input type="text" class="field-input" id="new-profile-name" placeholder="New profile name (e.g. Freelance Profile)" style="max-width:320px" />
+        <select class="field-input field-select" id="new-profile-type" style="max-width:220px">
+          <option value="personal">Personal</option>
+          <option value="professional">Professional</option>
+          <option value="student">Student</option>
+          <option value="custom" selected>Custom</option>
+        </select>
+        <button class="btn-save" id="btn-create-profile">+ Create Profile</button>
+      </div>
+
+      <div id="profile-list"></div>
+    </section>
+
+    <!-- ── TAB: MAPPINGS (Feature 5) ───────────────────────── -->
+    <section class="tab-pane" id="tab-mappings">
+      <div class="section-intro">
+        <h2 class="section-heading">Custom Field Mappings</h2>
+        <p class="section-desc">Teach FormPilot what unknown website fields mean. These mappings apply on every site you visit, before any other matching logic.</p>
+      </div>
+
+      <div class="mapping-add-card">
+        <div class="mapping-add-title">Add a mapping</div>
+        <div class="mapping-add-row">
+          <div class="mapping-add-field">
+            <label class="field-label">Website field label</label>
+            <input type="text" class="field-input" id="new-mapping-label" placeholder="e.g. Your professional designation" />
+          </div>
+          <div class="mapping-add-field">
+            <label class="field-label">Maps to</label>
+            <select class="field-input field-select" id="new-mapping-key"></select>
+          </div>
+          <button class="btn-save" id="btn-add-mapping" style="align-self:flex-end">+ Add</button>
+        </div>
+        <p class="mapping-example">
+          Example: website field <strong>"Your professional designation"</strong> → profile field <strong>Job Title</strong>
+        </p>
+      </div>
+
+      <div id="mapping-list"></div>
+    </section>
+
+    <!-- ── TAB: SETTINGS ─────────────────────────────────── -->
+    <section class="tab-pane" id="tab-settings">
+      <div class="section-intro">
+        <h2 class="section-heading">Settings</h2>
+        <p class="section-desc">Control how FormPilot AI behaves across websites</p>
+      </div>
+
+      <div class="settings-list">
+        <div class="settings-group-title">Autofill Behaviour</div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Enable Autofill</div>
+            <div class="setting-desc">Master switch for all autofill functionality</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="s-autofillEnabled" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Animated Fill</div>
+            <div class="setting-desc">Type characters gradually — works better with JS-heavy forms</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="s-animateFill" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Skip Read-Only Fields</div>
+            <div class="setting-desc">Never attempt to fill disabled or read-only inputs</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="s-skipReadOnly" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Skip Hidden Fields</div>
+            <div class="setting-desc">Ignore fields hidden with CSS or display:none</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="s-skipHidden" /><span class="slider"></span></label>
+        </div>
+
+        <div class="settings-group-title" style="margin-top:24px">Display</div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Highlight Matched Fields</div>
+            <div class="setting-desc">Outline fields that FormPilot can fill with a blue glow</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="s-highlightFields" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Badge Field Count</div>
+            <div class="setting-desc">Show number of fillable fields on the extension badge</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="s-badgeCount" /><span class="slider"></span></label>
+        </div>
+
+        <div class="settings-group-title" style="margin-top:24px">AI Field Intelligence</div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Enable AI Assist</div>
+            <div class="setting-desc">When rule-based matching is uncertain, ask your secure AI backend to classify ambiguous field labels</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="s-aiAssist" /><span class="slider"></span></label>
+        </div>
+
+        <div class="setting-row ai-sub" id="ai-sub-settings">
+          <div class="ai-sub-inner">
+            <div class="ai-field">
+              <label class="field-label">Backend Endpoint URL</label>
+              <input type="url" class="field-input" id="s-aiEndpoint" placeholder="https://your-backend.example.com/classify" />
+            </div>
+            <div class="ai-field">
+              <label class="field-label">Model <span class="field-hint">optional, backend-specific</span></label>
+              <input type="text" class="field-input" id="s-aiModel" placeholder="e.g. claude-sonnet, gpt-4o-mini" />
+            </div>
+            <div class="ai-field">
+              <label class="field-label">Backend API Contract</label>
+              <div class="ai-contract">
+                <code>POST {endpoint}</code>
+                <pre>{ "task": "classify-form-labels",
+  "model": "…",
+  "labels": ["Applicant Name", …] }</pre>
+                <span>Response: <code>{ "classifications": { "Applicant Name": "fullName", … } }</code></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-row" id="ai-consent-row">
+          <div class="setting-info">
+            <div class="setting-label">Explicit AI Consent <span class="required-star">*</span></div>
+            <div class="setting-desc">I understand and agree: FormPilot will send <strong>only anonymous field labels</strong> (like "Applicant Name") to the backend above. My personal information and profile values are <strong>never</strong> sent to any AI service.</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="s-aiConsent" /><span class="slider"></span></label>
+        </div>
+
+        <p class="privacy-note ai-privacy-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/></svg>
+          Zero-consent guarantee: until you enable AI Assist <em>and</em> tick the consent box, FormPilot runs 100% offline with local rules. Labels sent contain no personal data.
+        </p>
+
+        <div class="settings-group-title" style="margin-top:24px">Data & Privacy</div>
+
+        <div class="setting-row danger-zone">
+          <div class="setting-info">
+            <div class="setting-label setting-danger">Clear All Profile Data</div>
+            <div class="setting-desc">Permanently deletes your saved profile. Cannot be undone.</div>
+          </div>
+          <button class="btn-danger" id="btn-clear-data">Clear Data</button>
+        </div>
+
+        <div class="setting-row danger-zone">
+          <div class="setting-info">
+            <div class="setting-label setting-danger">Clear Fill History</div>
+            <div class="setting-desc">Removes the log of all previously filled forms.</div>
+          </div>
+          <button class="btn-danger" id="btn-clear-history">Clear History</button>
+        </div>
+      </div>
+
+      <div class="settings-save-row">
+        <button class="btn-save" id="btn-save-settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" stroke="white" stroke-width="2"/><path d="M17 21v-8H7v8M7 3v5h8" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Save Settings
+        </button>
+      </div>
+    </section>
+
+    <!-- ── TAB: HISTORY ───────────────────────────────────── -->
+    <section class="tab-pane" id="tab-history">
+      <div class="section-intro">
+        <h2 class="section-heading">Autofill History</h2>
+        <p class="section-desc">Log of every fill attempt — domain, time, field counts, the profile used, and the outcome. The values entered into forms are never stored.</p>
+      </div>
+
+      <div class="history-toolbar">
+        <div class="history-summary" id="history-summary"></div>
+        <button class="btn-danger" id="btn-clear-history-top">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+            <path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Clear History
+        </button>
+      </div>
+
+      <div class="history-list" id="history-list">
+        <div class="history-empty" id="history-empty">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#334155" stroke-width="1.5"/><path d="M12 6v6l4 2" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <p>No fills recorded yet</p>
+          <span>FormPilot will log every fill attempt here</span>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+
+  <!-- ══════════════════════════════════════════════
+       ONBOARDING OVERLAY (first run only)
+  ══════════════════════════════════════════════ -->
+  <div class="onboarding" id="onboarding" style="display:none">
+    <div class="onboarding-card">
+      <div class="onboarding-hero">
+        <div class="onboarding-logo">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17l10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12l10 5 10-5" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="onboarding-title">Welcome to FormPilot <span class="brand-ai">AI</span></h1>
+        <p class="onboarding-tag">Fill Smarter. Save Time.</p>
+      </div>
+
+      <p class="onboarding-lead">
+        Save your information once. FormPilot detects forms, matches fields intelligently,
+        and fills them — with your approval, every single time.
+      </p>
+
+      <div class="onboarding-steps">
+        <div class="ob-step">
+          <span class="ob-num">1</span>
+          <div>
+            <div class="ob-title">Create your profile</div>
+            <div class="ob-desc">Personal, professional, student — as many as you need</div>
+          </div>
+        </div>
+        <div class="ob-step">
+          <span class="ob-num">2</span>
+          <div>
+            <div class="ob-title">Pin the extension</div>
+            <div class="ob-desc">Click the puzzle icon in Chrome's toolbar, then the pin next to FormPilot AI</div>
+          </div>
+        </div>
+        <div class="ob-step">
+          <span class="ob-num">3</span>
+          <div>
+            <div class="ob-title">Scan any form</div>
+            <div class="ob-desc">Open a page with a form, click the FormPilot icon, review the preview</div>
+          </div>
+        </div>
+        <div class="ob-step">
+          <span class="ob-num">4</span>
+          <div>
+            <div class="ob-title">Fill with confidence</div>
+            <div class="ob-desc">Toggle fields on or off, then Fill Selected. You always press submit — never us</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="onboarding-privacy">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        Everything is stored locally on this device. FormPilot never sends your personal
+        information anywhere, and never submits forms for you.
+      </div>
+
+      <button class="ob-start" id="btn-onboarding-start">Get Started — Create My Profile</button>
+      <button class="ob-skip" id="btn-onboarding-skip">I'll explore on my own</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       TOAST
+  ══════════════════════════════════════════════ -->
+  <div class="opt-toast" id="opt-toast" style="display:none"></div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

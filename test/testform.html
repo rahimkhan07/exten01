@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FormPilot AI — Test Form</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; background: #f8fafc; color: #0f172a; }
+    h1 { font-size: 24px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .row { display: flex; gap: 16px; margin-bottom: 14px; }
+    .row > div { flex: 1; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #475569; }
+    input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #3b82f6; border-color: #3b82f6; }
+    .hidden { display: none; }
+    fieldset { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin: 0 0 14px; }
+    legend { font-weight: 700; padding: 0 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Job Application Form</h1>
+  <p>This page is a live test target for FormPilot AI. Fields below exercise every matcher path: labels, placeholders, autocomplete attributes, and type hints.</p>
+
+  <div class="card">
+    <fieldset>
+      <legend>Personal Information</legend>
+      <div class="row">
+        <div>
+          <label for="fn">First Name</label>
+          <input id="fn" name="first_name" type="text" autocomplete="given-name" />
+        </div>
+        <div>
+          <label for="ln">Last Name</label>
+          <input id="ln" name="last_name" type="text" autocomplete="family-name" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="em">Email Address</label>
+          <input id="em" name="email" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div>
+          <label for="ph">Phone Number</label>
+          <input id="ph" name="phone" type="tel" placeholder="+1 555 000 0000" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="dob">Date of Birth</label>
+          <input id="dob" name="dob" type="date" />
+        </div>
+        <div>
+          <label for="gen">Gender</label>
+          <select id="gen" name="gender">
+            <option value="">Select…</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+      </div>
+      <!-- Hidden field — FormPilot should skip this -->
+      <input type="text" name="tracking_id" class="hidden" value="" />
+      <!-- Read-only field — should also be skipped -->
+      <label for="ref">Reference Code (read-only)</label>
+      <input id="ref" name="ref_code" type="text" readonly value="REF-1234" />
+    </fieldset>
+
+    <fieldset>
+      <legend>Address</legend>
+      <div class="row">
+        <div>
+          <label for="st">Street Address</label>
+          <input id="st" name="street" type="text" autocomplete="address-line1" />
+        </div>
+        <div>
+          <label for="a2">Address Line 2</label>
+          <input id="a2" name="address2" type="text" autocomplete="address-line2" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="city">City</label>
+          <input id="city" name="city" type="text" autocomplete="address-level2" />
+        </div>
+        <div>
+          <label for="state">State</label>
+          <input id="state" name="state" type="text" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="zip">ZIP / Postal Code</label>
+          <input id="zip" name="zip" type="text" autocomplete="postal-code" />
+        </div>
+        <div>
+          <label for="country">Country</label>
+          <input id="country" name="country" type="text" autocomplete="country" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Professional</legend>
+      <div class="row">
+        <div>
+          <label for="title">Job Title</label>
+          <input id="title" name="position" type="text" />
+        </div>
+        <div>
+          <label for="comp">Company</label>
+          <input id="comp" name="company" type="text" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="li">LinkedIn URL</label>
+          <input id="li" name="linkedin" type="url" placeholder="https://linkedin.com/in/…" />
+        </div>
+        <div>
+          <label for="yoe">Years of Experience</label>
+          <input id="yoe" name="experience" type="text" />
+        </div>
+      </div>
+      <label for="cover">Cover Letter</label>
+      <textarea id="cover" name="cover_letter" rows="5" placeholder="Tell us why you're a great fit…"></textarea>
+      <div style="margin-top:14px">
+        <label for="skills">Skills</label>
+        <input id="skills" name="skills" type="text" placeholder="Comma-separated skills" />
+      </div>
+      <!-- Unmatched: no label signals mapping to profile -->
+      <div style="margin-top:14px">
+        <label for="fav">Favorite Color</label>
+        <input id="fav" name="favorite_color" type="text" />
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Consent</legend>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:400">
+        <input type="checkbox" name="agree" id="agree" />
+        I agree to the terms and conditions
+      </label>
+    </fieldset>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       FORM 2: Real-world labels — exercises the synonym table
+       (Applicant Name, Contact Email, Residential Address, …)
+  ═════════════════════════════════════════════════════════ -->
+  <h2 style="margin-top:32px">Application Form (synonym labels)</h2>
+  <p>No <code>autocomplete</code> attributes here — these fields match purely via the synonym intelligence table.</p>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="a-applicant">Applicant Name</label>
+        <input id="a-applicant" name="applicant" type="text" />
+      </div>
+      <div>
+        <label for="a-email">Contact Email</label>
+        <input id="a-email" name="contact_email" type="text" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="a-phone">Best Number to Reach You</label>
+        <input id="a-phone" name="contact_number" type="text" />
+      </div>
+      <div>
+        <label for="a-dob">Date of Birth</label>
+        <input id="a-dob" name="birthday" type="text" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="a-res">Residential Address</label>
+        <input id="a-res" name="residential_address" type="text" />
+      </div>
+      <div>
+        <label for="a-city">City of Residence</label>
+        <input id="a-city" name="city" type="text" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="a-state">State</label>
+        <input id="a-state" name="province" type="text" />
+      </div>
+      <div>
+        <label for="a-zip">Postal Code</label>
+        <input id="a-zip" name="pin" type="text" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="a-title">Current Designation</label>
+        <input id="a-title" name="designation" type="text" />
+      </div>
+      <div>
+        <label for="a-org">Current Organization</label>
+        <input id="a-org" name="current_org" type="text" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="a-exp">Professional Experience</label>
+        <input id="a-exp" name="experience" type="text" />
+      </div>
+      <div>
+        <label for="a-edu">Education</label>
+        <input id="a-edu" name="education" type="text" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="a-skills">Key Skills</label>
+        <input id="a-skills" name="skills" type="text" />
+      </div>
+      <div>
+        <label for="a-li">LinkedIn Profile</label>
+        <input id="a-li" name="linkedin" type="text" />
+      </div>
+    </div>
+    <!-- Intentionally ambiguous — no rule-based or synonym match.
+         With AI assist + consent + endpoint configured, this is
+         the field the backend would be asked about. Also serves
+         as the demo for CUSTOM FIELD MAPPING: click "Map" in the
+         popup and map "Primary Vocation" → Job Title. -->
+    <div class="row">
+      <div>
+        <label for="a-vocation">Primary Vocation</label>
+        <input id="a-vocation" name="vocation" type="text" />
+      </div>
+      <div>
+        <label for="a-shirt">T-Shirt Size</label>
+        <input id="a-shirt" name="tshirt" type="text" />
+      </div>
+    </div>
+  </div>
+</body>
+</html>

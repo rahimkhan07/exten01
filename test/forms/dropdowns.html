@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dropdowns & Checkboxes — FormPilot Test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <a href="registration.html">Registration</a>
+    <a href="contact.html">Contact</a>
+    <a href="student.html">Student</a>
+    <a href="dropdowns.html">Dropdowns &amp; Checkboxes</a>
+    <a href="dynamic.html">Dynamic</a>
+    <a href="duplicates.html">Duplicates</a>
+    <a href="../testform.html">Job Application</a>
+  </div>
+
+  <h1>Dropdowns &amp; Checkboxes</h1>
+  <p class="note">Exercises: select filling by value/text/substring, radio groups, multiple checkboxes, gender select.</p>
+
+  <div class="card">
+    <h2>Preferences</h2>
+    <div class="row">
+      <div>
+        <label for="d-country">Country</label>
+        <select id="d-country" name="country" autocomplete="country">
+          <option value="">Select country…</option>
+          <option value="United States">United States</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="Canada">Canada</option>
+          <option value="Australia">Australia</option>
+          <option value="Germany">Germany</option>
+        </select>
+      </div>
+      <div>
+        <label for="d-gender">Gender</label>
+        <select id="d-gender" name="gender">
+          <option value="">Select…</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Non-binary">Non-binary</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="d-degree">Education Level</label>
+        <select id="d-degree" name="education">
+          <option value="">Select…</option>
+          <option value="High School Diploma">High School</option>
+          <option value="Bachelor's Degree">Bachelor's</option>
+          <option value="Master's Degree">Master's</option>
+          <option value="PhD / Doctorate">PhD</option>
+        </select>
+      </div>
+      <div>
+        <label for="d-exp">Years of Experience</label>
+        <select id="d-exp" name="experience">
+          <option value="">Select…</option>
+          <option value="1">0-1</option>
+          <option value="3">2-4</option>
+          <option value="7">5-9</option>
+          <option value="12">10+</option>
+        </select>
+      </div>
+    </div>
+
+    <h2>Notification Preferences</h2>
+    <label class="check-label" for="cb1"><input type="checkbox" id="cb1" name="notify_email" /> Email notifications</label>
+    <label class="check-label" for="cb2" style="margin-top:8px;display:flex"><input type="checkbox" id="cb2" name="notify_sms" /> SMS notifications</label>
+
+    <h2>Preferred Contact Method</h2>
+    <label class="check-label" style="display:inline-flex;margin-right:16px">
+      <input type="radio" name="contact_method" value="email" /> Email
+    </label>
+    <label class="check-label" style="display:inline-flex">
+      <input type="radio" name="contact_method" value="phone" /> Phone
+    </label>
+  </div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Duplicate Field Names — FormPilot Test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <a href="registration.html">Registration</a>
+    <a href="contact.html">Contact</a>
+    <a href="student.html">Student</a>
+    <a href="dropdowns.html">Dropdowns &amp; Checkboxes</a>
+    <a href="dynamic.html">Dynamic</a>
+    <a href="duplicates.html">Duplicates</a>
+    <a href="../testform.html">Job Application</a>
+  </div>
+
+  <h1>Duplicate &amp; Ambiguous Field Names</h1>
+  <p class="note">
+    Exercises: multiple fields sharing the same name/id, shipping + billing address
+    with identical labels, and ambiguous "Address" labels. The engine should fill
+    every instance; the preview lists them separately so you can toggle each.
+  </p>
+
+  <div class="card">
+    <h2>Shipping &amp; Billing (same labels, different ids)</h2>
+    <div class="row">
+      <div>
+        <label for="dup-a1">Address</label>
+        <input id="dup-a1" name="address" autocomplete="address-line1" />
+      </div>
+      <div>
+        <label for="dup-a2">City</label>
+        <input id="dup-a2" name="city" autocomplete="address-level2" />
+      </div>
+    </div>
+    <h2>Billing (identical labels again)</h2>
+    <div class="row">
+      <div>
+        <label for="dup-b1">Address</label>
+        <input id="dup-b1" name="address" autocomplete="address-line1" />
+      </div>
+      <div>
+        <label for="dup-b2">City</label>
+        <input id="dup-b2" name="city" autocomplete="address-level2" />
+      </div>
+    </div>
+
+    <h2>Same name, three times</h2>
+    <div class="row">
+      <div>
+        <label for="dup-e1">Email</label>
+        <input id="dup-e1" name="email" type="email" />
+      </div>
+      <div>
+        <label for="dup-e2">Email</label>
+        <input id="dup-e2" name="email" type="email" />
+      </div>
+      <div>
+        <label for="dup-e3">Email</label>
+        <input id="dup-e3" name="email" type="email" />
+      </div>
+    </div>
+
+    <h2>Ambiguous pair (fill both, toggle independently)</h2>
+    <div class="row">
+      <div>
+        <label for="dup-p1">Phone</label>
+        <input id="dup-p1" name="phone" type="tel" />
+      </div>
+      <div>
+        <label for="dup-p2">Phone (alternate)</label>
+        <input id="dup-p2" name="phone" type="tel" />
+      </div>
+    </div>
+
+    <h2>Unfamiliar labels (for custom mapping / AI)</h2>
+    <div class="row">
+      <div>
+        <label for="dup-u1">Your Current Vocation</label>
+        <input id="dup-u1" name="vocation" />
+      </div>
+      <div>
+        <label for="dup-u2">How Should We Address You</label>
+        <input id="dup-u2" name="salutation" />
+      </div>
+    </div>
+  </div>
+</body>
+</html>

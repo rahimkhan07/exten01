@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dynamically Generated Form — FormPilot Test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="nav">
+    <a href="registration.html">Registration</a>
+    <a href="contact.html">Contact</a>
+    <a href="student.html">Student</a>
+    <a href="dropdowns.html">Dropdowns &amp; Checkboxes</a>
+    <a href="dynamic.html">Dynamic</a>
+    <a href="duplicates.html">Duplicates</a>
+    <a href="../testform.html">Job Application</a>
+  </div>
+
+  <h1>Dynamically Generated Form</h1>
+  <p class="note">
+    Exercises: fields injected after page load. Click "Add" to inject new fields,
+    then click the FormPilot icon and press <strong>Rescan</strong> — the new fields
+    must be detected. A MutationObserver demo of SPA-style loading runs on start.
+  </p>
+
+  <div class="card" id="dynamic-card">
+    <h2>Event Registration</h2>
+    <div class="row">
+      <div>
+        <label for="dy-name">Applicant Name</label>
+        <input id="dy-name" name="applicant_name" />
+      </div>
+      <div>
+        <label for="dy-email">Contact Email</label>
+        <input id="dy-email" name="contact_email" type="email" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="dy-org">Current Organization</label>
+        <input id="dy-org" name="current_organization" />
+      </div>
+      <div>
+        <label for="dy-title">Current Designation</label>
+        <input id="dy-title" name="designation" />
+      </div>
+    </div>
+
+    <div id="extra-fields"></div>
+
+    <button class="add-btn" id="btn-add-field" style="margin-top:10px">+ Add Another Attendee</button>
+  </div>
+
+  <script>
+    // SPA-style: simulate late-loading section (2s delay)
+    setTimeout(() => {
+      const wrap = document.createElement('div');
+      wrap.className = 'row';
+      wrap.innerHTML = `
+        <div>
+          <label for="dy-late-city">City of Residence</label>
+          <input id="dy-late-city" name="city" />
+        </div>
+        <div>
+          <label for="dy-late-zip">Postal Code</label>
+          <input id="dy-late-zip" name="zip" />
+        </div>`;
+      document.getElementById('extra-fields').appendChild(wrap);
+      console.log('[test] late fields injected — click FormPilot → Rescan');
+    }, 2000);
+
+    let n = 0;
+    document.getElementById('btn-add-field').addEventListener('click', () => {
+      n++;
+      const wrap = document.createElement('div');
+      wrap.className = 'row';
+      wrap.innerHTML = `
+        <div>
+          <label for="dy-ext-${n}-name">Attendee ${n} Full Name</label>
+          <input id="dy-ext-${n}-name" name="attendee_${n}_name" />
+        </div>
+        <div>
+          <label for="dy-ext-${n}-email">Attendee ${n} Email</label>
+          <input id="dy-ext-${n}-email" name="attendee_${n}_email" type="email" />
+        </div>`;
+      document.getElementById('extra-fields').appendChild(wrap);
+    });
+  </script>
+</body>
+</html>
