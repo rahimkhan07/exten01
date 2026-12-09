@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — FormPilot AI</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/icons/icon32.png" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="nav-logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2 17l10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    FormPilot <span class="ai">AI</span> <span class="pill info" style="margin-left:8px">ADMIN</span>
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta">
+    <a href="/dashboard" class="btn btn-ghost btn-sm">User View</a>
+    <button class="btn btn-ghost btn-sm" id="btn-logout">Logout</button>
+  </div>
+</div></nav>
+
+<div class="dash-layout">
+  <aside class="dash-nav">
+    <button data-tab="overview" class="active">📊 Overview</button>
+    <button data-tab="users">👥 Users</button>
+    <button data-tab="payments">💳 Payments</button>
+    <button data-tab="audit">📜 Audit Logs</button>
+  </aside>
+
+  <main class="dash-main">
+    <!-- OVERVIEW -->
+    <div class="tab" id="tab-overview">
+      <h1>Admin Overview</h1>
+      <p class="lead">FormPilot AI platform health</p>
+      <div class="stat-grid" id="stats"></div>
+    </div>
+
+    <!-- USERS -->
+    <div class="tab" id="tab-users" style="display:none">
+      <h1>User Management</h1>
+      <p class="lead">Search, inspect, suspend or reactivate accounts</p>
+      <div class="panel">
+        <input type="search" id="user-search" placeholder="Search by name or email…"
+          style="width:100%;background:var(--elevated);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 14px;font-family:inherit;outline:none" />
+      </div>
+      <div class="panel">
+        <table class="tbl" id="users-tbl"></table>
+      </div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="tab" id="tab-payments" style="display:none">
+      <h1>Payment Management</h1>
+      <p class="lead">All transactions — verified payments activate automatically</p>
+      <div class="panel">
+        <table class="tbl" id="payments-tbl"></table>
+      </div>
+    </div>
+
+    <!-- AUDIT -->
+    <div class="tab" id="tab-audit" style="display:none">
+      <h1>Audit Logs</h1>
+      <p class="lead">Every sensitive admin action, recorded</p>
+      <div class="panel">
+        <table class="tbl" id="audit-tbl"></table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(ts) { return ts ? new Date(ts).toLocaleString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '—'; }
+function inr(paise) { return '₹' + (paise / 100).toFixed(2); }
+
+function statusPill(status) {
+  const map = {
+    active: ['ok','Active'], suspended: ['bad','Suspended'], deleted: ['bad','Deleted'],
+    payment_pending: ['warn','Payment Pending'], verification_pending: ['warn','Unverified'],
+    registered: ['warn','Registered'], captured: ['ok','Captured'], authorized: ['info','Authorized'],
+    failed: ['bad','Failed'], refunded: ['warn','Refunded'], created: ['warn','Created'],
+  };
+  const [cls, label] = map[status] || ['warn', status];
+  return `<span class="pill ${cls}">${label}</span>`;
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.dash-nav button').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(t =>
+    t.style.display = t.id === `tab-${name}` ? 'block' : 'none');
+  if (name === 'users') loadUsers();
+  if (name === 'payments') loadPayments();
+  if (name === 'audit') loadAudit();
+}
+document.querySelectorAll('.dash-nav button').forEach(b =>
+  b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+async function api(path) {
+  const r = await fetch(path);
+  if (r.status === 403) { location.href = '/dashboard'; return null; }
+  return r.json();
+}
+
+async function loadStats() {
+  const d = await api('/api/admin/stats');
+  if (!d) return;
+  const s = d.stats;
+  $('stats').innerHTML = `
+    <div class="stat"><div class="k">Total Users</div><div class="v">${s.totalUsers}</div></div>
+    <div class="stat"><div class="k">Paid Customers</div><div class="v ok">${s.paidCustomers}</div></div>
+    <div class="stat"><div class="k">Total Revenue</div><div class="v ok">${inr(s.revenuePaise)}</div></div>
+    <div class="stat"><div class="k">Successful Payments</div><div class="v">${s.successfulPayments}</div></div>
+    <div class="stat"><div class="k">Failed Payments</div><div class="v bad">${s.failedPayments}</div></div>
+    <div class="stat"><div class="k">Pending Transactions</div><div class="v warn">${s.pendingTransactions}</div></div>
+    <div class="stat"><div class="k">Active Accounts</div><div class="v ok">${s.activeAccounts}</div></div>
+    <div class="stat"><div class="k">Suspended Accounts</div><div class="v bad">${s.suspendedAccounts}</div></div>
+  `;
+}
+
+async function loadUsers(search = '') {
+  const d = await api('/api/admin/users' + (search ? `?search=${encodeURIComponent(search)}` : ''));
+  if (!d) return;
+  $('users-tbl').innerHTML = `
+    <tr><th>Name</th><th>Email</th><th>Registered</th><th>Entitlement</th><th>Account</th><th>Actions</th></tr>
+    ${d.users.map(u => `
+      <tr>
+        <td style="color:var(--text)">${esc(u.full_name)}</td>
+        <td>${esc(u.email)}</td>
+        <td>${fmt(u.created_at)}</td>
+        <td>${u.entitlement_status ? statusPill(u.entitlement_status) : '<span class="pill warn">None</span>'}</td>
+        <td>${statusPill(u.account_status)}</td>
+        <td>
+          ${u.account_status === 'suspended'
+            ? `<button class="btn btn-ghost btn-sm" onclick="reactivate(${u.id})">Reactivate</button>`
+            : (u.account_status !== 'deleted' && u.entitlement_status
+                ? `<button class="btn btn-danger btn-sm" onclick="suspend(${u.id})">Suspend</button>`
+                : '')}
+          ${u.entitlement_status === 'active'
+            ? `<button class="btn btn-ghost btn-sm" onclick="refund(${u.id})" title="Refund">Refund</button>` : ''}
+        </td>
+      </tr>
+    `).join('')}
+  `;
+}
+
+window.suspend = async (id) => {
+  if (!confirm('Suspend this account?')) return;
+  await fetch(`/api/admin/users/${id}/suspend`, { method: 'POST' });
+  loadUsers($('user-search').value);
+  loadStats();
+};
+window.reactivate = async (id) => {
+  await fetch(`/api/admin/users/${id}/reactivate`, { method: 'POST' });
+  loadUsers($('user-search').value);
+  loadStats();
+};
+window.refund = async (id) => {
+  if (!confirm('Refund this purchase? Entitlement will be revoked.')) return;
+  const r = await fetch(`/api/admin/users/${id}/refund`, { method: 'POST' });
+  const d = await r.json();
+  alert(r.ok ? `Refund processed: ${d.refundId}` : d.error);
+  loadUsers($('user-search').value);
+  loadStats();
+};
+
+$('user-search').addEventListener('input', () => loadUsers($('user-search').value));
+
+async function loadPayments() {
+  const d = await api('/api/admin/payments');
+  if (!d) return;
+  $('payments-tbl').innerHTML = `
+    <tr><th>Order ID</th><th>Payment ID</th><th>Customer</th><th>Amount</th><th>Status</th><th>Verified</th><th>Date</th></tr>
+    ${d.payments.map(p => `
+      <tr>
+        <td><code>${esc(p.order_id)}</code></td>
+        <td>${p.payment_id ? `<code>${esc(p.payment_id)}</code>` : '—'}</td>
+        <td>${esc(p.email || '')}<br/><small style="color:var(--muted)">${esc(p.full_name || '')}</small></td>
+        <td style="color:var(--text)">${inr(p.amount)}</td>
+        <td>${statusPill(p.payment_status)}</td>
+        <td>${p.verification_status === 'verified' ? '<span class="pill ok">Verified</span>' : (p.verification_status === 'rejected' ? '<span class="pill bad">Rejected</span>' : '<span class="pill warn">Pending</span>')}</td>
+        <td>${fmt(p.created_at)}</td>
+      </tr>
+    `).join('')}
+  `;
+}
+
+async function loadAudit() {
+  const d = await api('/api/admin/audit');
+  if (!d) return;
+  $('audit-tbl').innerHTML = `
+    <tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr>
+    ${d.logs.map(l => `
+      <tr>
+        <td>${fmt(l.created_at)}</td>
+        <td>${esc(l.admin_email)}</td>
+        <td><code>${esc(l.action)}</code></td>
+        <td>${esc(l.target_email || '—')}</td>
+        <td><small>${esc(l.details || '')}</small></td>
+      </tr>
+    `).join('')}
+  `;
+}
+
+$('btn-logout').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.href = '/login';
+});
+
+(async () => {
+  const r = await fetch('/api/auth/me');
+  if (r.status !== 200) { location.href = '/login'; return; }
+  const me = await r.json();
+  if (me.user.role !== 'admin') { location.href = '/dashboard'; return; }
+  loadStats();
+})();
+</script>
+</body>
+</html>

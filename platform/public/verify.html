@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify email — FormPilot AI</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/icons/icon32.png" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card" style="text-align:center">
+    <h1 style="font-size:20px">Email verification</h1>
+    <p class="sub" id="status">Checking your verification link…</p>
+    <div id="msg"></div>
+    <a href="/login" class="btn btn-primary" style="display:none" id="go">Sign in</a>
+  </div>
+</div>
+
+<script>
+const token = new URLSearchParams(location.search).get('token');
+const status = document.getElementById('status');
+if (!token) {
+  status.textContent = 'Missing verification token.';
+} else {
+  fetch(`/api/auth/verify?token=${encodeURIComponent(token)}`)
+    .then(async res => {
+      const data = await res.json();
+      if (res.ok && data.success) {
+        status.textContent = '✓ Your email is verified!';
+        document.getElementById('go').style.display = 'inline-flex';
+      } else {
+        status.textContent = data.error || 'Verification failed.';
+      }
+    })
+    .catch(() => status.textContent = 'Network error.');
+}
+</script>
+</body>
+</html>

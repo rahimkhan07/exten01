@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — FormPilot AI</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/icons/icon32.png" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="nav-logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2 17l10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    FormPilot <span class="ai">AI</span>
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta"><a href="/register" class="btn btn-primary btn-sm">Get Started</a></div>
+</div></nav>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to your FormPilot AI account</p>
+    <div id="msg"></div>
+    <form id="login-form">
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" required autocomplete="email" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password" placeholder="Your password" />
+      </div>
+      <button type="submit" class="btn btn-primary" id="btn" style="width:100%">Sign In</button>
+    </form>
+    <p class="auth-alt"><a href="/forgot-password">Forgot your password?</a></p>
+    <p class="auth-alt">New here? <a href="/register">Create an account</a></p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const msg = $('msg');
+
+$('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('btn').disabled = true; $('btn').textContent = 'Signing in…';
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('email').value, password: $('password').value }),
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      msg.innerHTML = '<div class="success-box">Signed in. Redirecting…</div>';
+      location.href = data.user.role === 'admin' ? '/admin' : '/dashboard';
+    } else {
+      msg.innerHTML = `<div class="error-box">${esc(data.error || 'Sign-in failed')}</div>`;
+    }
+  } catch (_) {
+    msg.innerHTML = '<div class="error-box">Network error. Please try again.</div>';
+  }
+  $('btn').disabled = false; $('btn').textContent = 'Sign In';
+});
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

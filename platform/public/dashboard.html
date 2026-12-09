@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — FormPilot AI</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/icons/icon32.png" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="nav-logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2 17l10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    FormPilot <span class="ai">AI</span>
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta">
+    <span id="nav-user" style="color:var(--text-2);font-size:13px"></span>
+    <button class="btn btn-ghost btn-sm" id="btn-logout">Logout</button>
+  </div>
+</div></nav>
+
+<div class="dash-layout">
+  <aside class="dash-nav">
+    <button data-tab="overview" class="active">🏠 Overview</button>
+    <button data-tab="product">📦 My Product</button>
+    <button data-tab="install">🧩 Install Extension</button>
+    <button data-tab="guide">🚀 Getting Started</button>
+    <button data-tab="settings">⚙️ Account Settings</button>
+    <button data-tab="support">💬 Help &amp; Support</button>
+    <div class="spacer"></div>
+  </aside>
+
+  <main class="dash-main">
+    <!-- OVERVIEW -->
+    <div class="tab" id="tab-overview">
+      <h1 id="welcome">Welcome to FormPilot AI</h1>
+      <p class="lead">Your account at a glance</p>
+      <div class="stat-grid" id="stats"></div>
+
+      <div class="panel" id="activation-panel" style="display:none">
+        <h2>🎉 Congratulations! Your FormPilot AI Lifetime Access is now active.</h2>
+        <p>Your purchase is complete and your account is activated. Install the Chrome extension to start filling forms smarter.</p>
+        <p style="margin-top:16px">
+          <a href="#install" class="btn btn-primary" onclick="switchTab('install')">Install Chrome Extension</a>
+        </p>
+      </div>
+
+      <div class="panel" id="purchase-panel" style="display:none">
+        <h2>Unlock Lifetime Access</h2>
+        <p>FormPilot AI Lifetime Access — <strong>₹99 one-time payment</strong>. No monthly fees, no subscription. Activation is automatic after payment.</p>
+        <p style="margin-top:16px">
+          <button class="btn btn-primary btn-lg" id="btn-buy">Get Lifetime Access – ₹99</button>
+        </p>
+        <div id="buy-msg" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- MY PRODUCT -->
+    <div class="tab" id="tab-product" style="display:none">
+      <h1>My Product</h1>
+      <p class="lead">FormPilot AI — Lifetime Access</p>
+      <div class="panel">
+        <h2>What's included</h2>
+        <ul class="price-list">
+          <li>Smart form detection on common website forms</li>
+          <li>Saved information profiles (personal, professional, student, custom)</li>
+          <li>Intelligent field mapping with custom mappings</li>
+          <li>One-click autofill with review-before-fill</li>
+          <li>Autofill history and multi-profile switching</li>
+          <li>Product updates as provided</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Access status</h2>
+        <table class="tbl" id="product-tbl"></table>
+      </div>
+    </div>
+
+    <!-- INSTALL -->
+    <div class="tab" id="tab-install" style="display:none">
+      <h1>Install the Extension</h1>
+      <p class="lead">Two ways to get FormPilot AI into Chrome</p>
+      <div class="panel">
+        <h2>Option A — Chrome Web Store <span class="pill info">recommended</span></h2>
+        <p id="cws-status">The listing is being prepared for publication. Once live, this button will open the store listing — one click to add FormPilot AI to Chrome.</p>
+        <p style="margin-top:14px"><button class="btn btn-primary" id="btn-cws" disabled>Open Chrome Web Store</button></p>
+      </div>
+      <div class="panel">
+        <h2>Option B — Manual install (developers / early access)</h2>
+        <ol style="color:var(--text-2);font-size:14px;line-height:2;padding-left:20px">
+          <li>Download / locate the <code>exten01</code> extension source</li>
+          <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong></li>
+          <li>Click <strong>Load unpacked</strong> and select the folder containing <code>manifest.json</code></li>
+          <li>Pin the FormPilot AI icon from the puzzle menu</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- GUIDE -->
+    <div class="tab" id="tab-guide" style="display:none">
+      <h1>Getting Started</h1>
+      <p class="lead">From zero to filled forms in five minutes</p>
+      <div class="steps" style="grid-template-columns:1fr">
+        <div class="step"><h3>1 · Install &amp; sign in</h3><p>Install the extension, open it, and go to the <strong>Account</strong> tab. Sign in with the same email and password you used here — your Lifetime Access unlocks automatically.</p></div>
+        <div class="step"><h3>2 · Create your profile</h3><p>Fill in your details across the profile sections: name, email, phone, address, work, education. The completeness meter shows how much FormPilot can fill.</p></div>
+        <div class="step"><h3>3 · Scan a form</h3><p>Open any page with a form (a registration, application, or checkout) and click the FormPilot icon. It lists every field it can fill, with confidence levels.</p></div>
+        <div class="step"><h3>4 · Review &amp; fill</h3><p>Toggle fields on or off in the preview, then click <strong>Fill Selected</strong>. Filled fields glow green. The submit button is always yours.</p></div>
+        <div class="step"><h3>5 · Teach it (optional)</h3><p>See an unmatched field? Click <strong>Map</strong> and tell FormPilot what it means — it learns for every future form.</p></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="tab" id="tab-settings" style="display:none">
+      <h1>Account Settings</h1>
+      <p class="lead">Manage your account</p>
+      <div class="panel">
+        <h2>Account details</h2>
+        <table class="tbl" id="settings-tbl"></table>
+      </div>
+      <div class="panel">
+        <h2>Password</h2>
+        <p>Need a new password? <a href="/forgot-password" target="_blank">Send yourself a reset link</a>.</p>
+      </div>
+      <div class="panel">
+        <h2>Delete account</h2>
+        <p>Deleting your account removes your login, dashboard access, and entitlement. Your extension profile (stored locally in your browser) is unaffected. Transaction records are retained as required by law.</p>
+        <p style="margin-top:12px"><button class="btn btn-danger" id="btn-delete">Delete My Account</button></p>
+      </div>
+    </div>
+
+    <!-- SUPPORT -->
+    <div class="tab" id="tab-support" style="display:none">
+      <h1>Help &amp; Support</h1>
+      <p class="lead">We're here to help</p>
+      <div class="panel">
+        <h2>Contact</h2>
+        <p>📧 Email: <a href="mailto:support@nakdigital.in">support@nakdigital.in</a><br/>
+           🕐 Response time: usually within 24 hours on business days</p>
+      </div>
+      <div class="panel">
+        <h2>Common issues</h2>
+        <p style="line-height:2">
+          <strong>Extension says "not activated"</strong> — sign in again from the extension's Account tab.<br/>
+          <strong>Fields not detected</strong> — click Rescan; some pages load forms late.<br/>
+          <strong>Payment issue</strong> — email us with your order ID (visible in Account Settings after purchase).
+        </p>
+      </div>
+      <div class="panel">
+        <h2>Policies</h2>
+        <p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Conditions</a> · <a href="/refund">Refund Policy</a></p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let ME = null;
+
+function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(ms) { return ms ? new Date(ms).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : '—'; }
+
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.dash-nav button').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(t =>
+    t.style.display = t.id === `tab-${name}` ? 'block' : 'none');
+  if (name === 'product' || name === 'settings') renderDetails();
+  history.replaceState(null, '', '#' + name);
+}
+document.querySelectorAll('.dash-nav button').forEach(b =>
+  b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+function statusPill(status) {
+  const map = {
+    active: ['ok','Active'], suspended: ['bad','Suspended'],
+    payment_pending: ['warn','Payment Pending'], payment_successful: ['info','Payment Successful'],
+    verification_pending: ['warn','Verification Pending'], registered: ['warn','Registered'],
+    inactive: ['warn','Not Activated'], refunded: ['bad','Refunded'],
+  };
+  const [cls, label] = map[status] || ['warn', status];
+  return `<span class="pill ${cls}">${label}</span>`;
+}
+
+function renderOverview() {
+  const u = ME.user, e = ME.entitlement;
+  $('nav-user').textContent = u.email;
+  $('welcome').textContent = `Welcome, ${u.fullName.split(' ')[0]}`;
+
+  $('stats').innerHTML = `
+    <div class="stat"><div class="k">Account</div><div class="v">${esc(u.fullName)}</div></div>
+    <div class="stat"><div class="k">Email</div><div class="v" style="font-size:14px">${esc(u.email)}</div></div>
+    <div class="stat"><div class="k">Account Status</div><div class="v" style="font-size:14px">${statusPill(u.accountStatus)}</div></div>
+    <div class="stat"><div class="k">Product Access</div><div class="v ${e.status === 'active' ? 'ok' : 'warn'}" style="font-size:14px">${e.status === 'active' ? '✓ Lifetime Access' : 'Not active'}</div></div>
+    <div class="stat"><div class="k">Payment Status</div><div class="v ${e.status === 'active' ? 'ok' : 'warn'}" style="font-size:14px">${e.status === 'active' ? 'Paid · ₹99' : 'Pending'}</div></div>
+    <div class="stat"><div class="k">Purchase Date</div><div class="v" style="font-size:14px">${e.activated_at ? fmtDate(e.activated_at) : '—'}</div></div>
+  `;
+
+  if (e.status === 'active') {
+    $('activation-panel').style.display = 'block';
+    $('purchase-panel').style.display = 'none';
+  } else {
+    $('purchase-panel').style.display = 'block';
+    $('activation-panel').style.display = 'none';
+  }
+}
+
+function renderDetails() {
+  const u = ME.user, e = ME.entitlement;
+  $('product-tbl').innerHTML = `
+    <tr><td>Product</td><td>FormPilot AI — Lifetime Access</td></tr>
+    <tr><td>Access type</td><td>Lifetime (one-time ₹99)</td></tr>
+    <tr><td>Status</td><td>${statusPill(e.status)}</td></tr>
+    <tr><td>Activated</td><td>${e.activated_at ? fmtDate(e.activated_at) : '—'}</td></tr>
+    <tr><td>Expires</td><td>Never</td></tr>
+  `;
+  $('settings-tbl').innerHTML = `
+    <tr><td>Full Name</td><td>${esc(u.fullName)}</td></tr>
+    <tr><td>Email</td><td>${esc(u.email)} ${u.emailVerified ? '✓' : '(unverified)'}</td></tr>
+    <tr><td>Registered</td><td>${fmtDate(u.createdAt)}</td></tr>
+    <tr><td>Role</td><td>${esc(u.role)}</td></tr>
+  `;
+}
+
+// ─── Purchase flow ──────────────────────────────────────────
+$('btn-buy').addEventListener('click', async () => {
+  const btn = $('btn-buy');
+  btn.disabled = true; btn.textContent = 'Creating order…';
+  let r;
+  try {
+    r = await fetch('/api/pay/create-order', { method: 'POST' });
+  } catch (_) { buyFail('Network error'); return; }
+  const data = await r.json().catch(() => ({}));
+
+  if (!r.ok) { buyFail(data.error || 'Could not create order'); return; }
+  if (data.alreadyEntitled) { location.reload(); return; }
+
+  const order = data.order;
+
+  if (data.checkoutKeyId) {
+    // Live Razorpay checkout
+    loadScript('https://checkout.razorpay.com/v1/checkout.js', () => {
+      new Razorpay({
+        key: data.checkoutKeyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'FormPilot AI',
+        description: 'Lifetime Access',
+        order_id: order.id,
+        prefill: { email: ME.user.email, name: ME.user.fullName },
+        theme: { color: '#2563eb' },
+        handler: async (resp) => {
+          const vr = await fetch('/api/pay/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId: order.id,
+              paymentId: resp.razorpay_payment_id,
+              signature: resp.razorpay_signature,
+            }),
+          });
+          const vd = await vr.json();
+          if (vr.ok && vd.success) { toast('Payment verified — activating!'); location.reload(); }
+          else buyFail(vd.error || 'Verification failed');
+        },
+      }).open();
+      btn.disabled = false; btn.textContent = 'Get Lifetime Access – ₹99';
+    });
+  } else if (order.sandbox) {
+    // Sandbox (development) — server-signed completion
+    const sr = await fetch('/api/pay/sandbox-complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: order.id }),
+    });
+    const sd = await sr.json();
+    if (sr.ok && sd.success) { toast('Sandbox payment complete — activated'); location.reload(); }
+    else buyFail(sd.error || 'Sandbox payment failed');
+  } else {
+    buyFail('Payment gateway not configured. Please try again later.');
+  }
+
+  function buyFail(msg) {
+    $('buy-msg').innerHTML = `<div class="error-box">${esc(msg)}</div>`;
+    btn.disabled = false; btn.textContent = 'Get Lifetime Access – ₹99';
+  }
+});
+
+function loadScript(src, cb) {
+  const s = document.createElement('script');
+  s.src = src; s.onload = cb;
+  document.head.appendChild(s);
+}
+
+// ─── Delete account ────────────────────────────────────────
+$('btn-delete').addEventListener('click', async () => {
+  if (!confirm('Delete your FormPilot AI account? This cannot be undone.')) return;
+  const r = await fetch('/api/auth/delete', { method: 'POST' });
+  if (r.ok) { location.href = '/'; }
+  else toast('Could not delete account', true);
+});
+
+// ─── Logout ─────────────────────────────────────────────────
+$('btn-logout').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.href = '/login';
+});
+
+// ─── Boot ───────────────────────────────────────────────────
+(async () => {
+  const r = await fetch('/api/auth/me');
+  if (r.status !== 200) { location.href = '/login'; return; }
+  ME = await r.json();
+  if (ME.user.role === 'admin') { location.href = '/admin'; return; }
+  renderOverview();
+  const hash = location.hash.slice(1);
+  if (hash && $(`tab-${hash}`)) switchTab(hash);
+})();
+</script>
+</body>
+</html>

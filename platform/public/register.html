@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create your account — FormPilot AI</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/icons/icon32.png" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+<nav class="nav"><div class="nav-inner">
+  <a href="/" class="nav-logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2 17l10 5 10-5" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    FormPilot <span class="ai">AI</span>
+  </a>
+  <div class="nav-links"></div>
+  <div class="nav-cta"><a href="/login" class="btn btn-ghost btn-sm">Login</a></div>
+</div></nav>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="sub">Get FormPilot AI Lifetime Access for ₹99</p>
+    <div id="msg"></div>
+    <form id="reg-form">
+      <div class="field">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" required autocomplete="name" placeholder="Aisha Kumar" />
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" required autocomplete="email" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" required minlength="8" autocomplete="new-password" placeholder="Repeat your password" />
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="acceptTerms" required />
+        <span>I accept the <a href="/terms" target="_blank">Terms &amp; Conditions</a> and <a href="/privacy" target="_blank">Privacy Policy</a></span>
+      </label>
+      <button type="submit" class="btn btn-primary" id="btn" style="width:100%">Create Account</button>
+    </form>
+    <p class="auth-alt">Already have an account? <a href="/login">Sign in</a></p>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const msg = $('msg');
+
+$('reg-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('password').value !== $('confirmPassword').value) {
+    msg.innerHTML = '<div class="error-box">Passwords do not match.</div>';
+    return;
+  }
+  $('btn').disabled = true; $('btn').textContent = 'Creating…';
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: $('fullName').value,
+        email: $('email').value,
+        password: $('password').value,
+        confirmPassword: $('confirmPassword').value,
+        acceptTerms: $('acceptTerms').checked,
+      }),
+    });
+    const data = await res.json();
+    if (res.status === 201 && data.success) {
+      msg.innerHTML = '<div class="success-box">Account created! Check your inbox for the verification link, then <a href="/login">sign in</a>.</div>';
+      $('reg-form').style.display = 'none';
+    } else {
+      msg.innerHTML = `<div class="error-box">${esc(data.error || 'Registration failed')}</div>`;
+    }
+  } catch (_) {
+    msg.innerHTML = '<div class="error-box">Network error. Please try again.</div>';
+  }
+  $('btn').disabled = false; $('btn').textContent = 'Create Account';
+});
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ export const STORAGE_KEYS = {
   SETTINGS:        'fp_settings',
   FILL_HISTORY:    'fp_fill_history',
   ONBOARDED:       'fp_onboarded',
+  ACCOUNT:         'fp_account',   // { token, expiresAt, email, name, premium }
 };
 
 /** Profile types */
@@ -105,6 +106,9 @@ export const DEFAULT_SETTINGS = {
   animateFill:         true,
   badgeCount:          true,
   theme:               'dark',
+
+  // Extension licensing (SaaS platform URL)
+  platformUrl:         'http://localhost:8788',
 
   // AI Field Intelligence
   aiAssist:            false,
@@ -396,6 +400,41 @@ export async function importProfile(jsonText) {
   const incoming = parsed.profile.data || parsed.profile;
   const { activeId } = await ensureProfiles();
   return await replaceProfileData(activeId, incoming);
+}
+
+// ─── Account / license (SaaS integration) ─────────────────────────────────────
+
+/**
+ * Returns the extension's account state:
+ *   { signedIn, premium, email, name, expiresAt, token }
+ */
+export async function getAccount() {
+  const result = await storageGet(STORAGE_KEYS.ACCOUNT);
+  const acct = result[STORAGE_KEYS.ACCOUNT];
+  if (!acct || !acct.token) {
+    return { signedIn: false, premium: false };
+  }
+  return {
+    signedIn:   true,
+    premium:    !!acct.premium,
+    email:      acct.email || '',
+    name:       acct.name || '',
+    expiresAt:  acct.expiresAt || 0,
+    token:      acct.token,
+  };
+}
+
+export async function saveAccount(data) {
+  await storageSet({ [STORAGE_KEYS.ACCOUNT]: data });
+}
+
+export async function clearAccount() {
+  await storageSet({ [STORAGE_KEYS.ACCOUNT]: null });
+}
+
+/** Is a stored token still time-valid (not expired by its own expiry)? */
+export function tokenFresh(expiresAt) {
+  return !!expiresAt && Date.now() < expiresAt * 1000;
 }
 
 // ─── Profile completeness ─────────────────────────────────────────────────────
