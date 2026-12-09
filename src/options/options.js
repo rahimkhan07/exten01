@@ -89,6 +89,7 @@ const TAB_TITLES = {
   preview:      'Profile Preview',
   profiles:     'Profiles',
   mappings:     'Custom Field Mappings',
+  account:      'Account',
   settings:     'Settings',
   history:      'Fill History',
 };
@@ -103,7 +104,7 @@ function switchTab(tabName) {
     pane.classList.toggle('active', pane.id === `tab-${tabName}`);
   });
   $('topbar-title').textContent = TAB_TITLES[tabName] || '';
-  const isProfile = !['settings','history','preview','profiles','mappings'].includes(tabName);
+  const isProfile = !['settings','history','preview','profiles','mappings','account'].includes(tabName);
   $('btn-save').style.display = isProfile ? 'flex' : 'none';
 
   if (tabName === 'history')  loadHistory();
@@ -111,6 +112,7 @@ function switchTab(tabName) {
   if (tabName === 'resume')   renderResumeInfo();
   if (tabName === 'profiles') renderProfiles();
   if (tabName === 'mappings') renderMappings();
+  if (tabName === 'account')  renderAccount();
 }
 
 // ─── Profile (active) load/save ──────────────────────────────────────────────
@@ -722,6 +724,93 @@ function attachDangerZone() {
   });
 }
 
+// ─── Account / licensing (SaaS) ────────────────────────────────────────────────
+
+function sendBgAccount(message) {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage(message, (r) => {
+      if (chrome.runtime.lastError) resolve({ success: false, error: chrome.runtime.lastError.message });
+      else resolve(r || { success: false });
+    });
+  });
+}
+
+async function renderAccount() {
+  const status = await sendBgAccount({ action: 'EXT_STATUS' });
+  const platformUrl = status.platformUrl || '';
+
+  $('platform-url').value = platformUrl;
+  $('lnk-platform').href = platformUrl + '/register';
+
+  if (status.account && status.account.signedIn) {
+    $('account-login').style.display = 'none';
+    $('account-status').style.display = 'block';
+    $('st-acct-name').textContent  = status.account.name || '—';
+    $('st-acct-email').textContent = status.account.email || '—';
+    $('st-acct-tier').textContent  = status.account.premium ? '✓ Lifetime Access' : 'Limited (free)';
+    $('st-acct-tier').className    = 'v ' + (status.account.premium ? 'ok' : '');
+    $('st-acct-note').textContent = status.account.premium
+      ? 'FormPilot AI is active on this browser. Your license is re-verified with the platform automatically every few hours.'
+      : 'Signed in, but no active entitlement. Complete your ₹99 purchase from the dashboard, then sign in again.';
+  } else {
+    $('account-login').style.display = 'block';
+    $('account-status').style.display = 'none';
+  }
+}
+
+async function onAccountLogin() {
+  const btn = $('btn-acct-login');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  $('acct-login-msg').innerHTML = '';
+
+  const res = await sendBgAccount({
+    action: 'EXT_LOGIN',
+    email:    $('acct-email').value.trim(),
+    password: $('acct-password').value,
+  });
+
+  if (res.success) {
+    $('acct-login-msg').innerHTML =
+      `<div class="success-box" style="background:rgba(34,197,94,0.09);border:1px solid rgba(34,197,94,0.3);color:#86efac;border-radius:10px;padding:11px 14px;font-size:13px">✓ Activated — Lifetime Access unlocked for ${escHtml(res.user.email)}</div>`;
+    $('acct-password').value = '';
+    setTimeout(renderAccount, 800);
+  } else {
+    let hint = '';
+    if (res.code === 'no_entitlement') {
+      const url = $('platform-url').value.replace(/\/$/, '');
+      hint = ` <a href="${escHtml(url)}/dashboard" target="_blank" style="color:#60a5fa">Open your dashboard →</a>`;
+    } else if (res.code === 'unverified') {
+      hint = ' Check your inbox for the verification link.';
+    }
+    $('acct-login-msg').innerHTML =
+      `<div class="error-box" style="background:rgba(239,68,68,0.09);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;border-radius:10px;padding:11px 14px;font-size:13px">${escHtml(res.error || 'Sign-in failed.')}${hint}</div>`;
+  }
+  btn.disabled = false; btn.textContent = 'Sign In & Activate';
+}
+
+async function onAccountLogout() {
+  if (!confirm('Sign out of your FormPilot AI account on this browser?')) return;
+  await sendBgAccount({ action: 'EXT_LOGOUT' });
+  renderAccount();
+  showToast('Signed out');
+}
+
+async function onPlatformSave() {
+  const url = $('platform-url').value.trim().replace(/\/$/, '');
+  await storageSetDirect({ fp_settings: { ...await getSettingsDirect(), platformUrl: url } });
+  showToast('Platform URL saved');
+}
+
+// Direct storage helpers (settings live under one key)
+async function getSettingsDirect() {
+  return new Promise(resolve => {
+    chrome.storage.local.get('fp_settings', r => resolve(r.fp_settings || {}));
+  });
+}
+async function storageSetDirect(obj) {
+  return new Promise(resolve => chrome.storage.local.set(obj, resolve));
+}
+
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -767,6 +856,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('btn-save-settings').addEventListener('click', saveSettingsForm);
   $('btn-create-profile').addEventListener('click', onCreateProfile);
   $('btn-add-mapping').addEventListener('click', onAddMapping);
+  $('btn-acct-login').addEventListener('click', onAccountLogin);
+  $('btn-acct-logout').addEventListener('click', onAccountLogout);
+  $('btn-save-platform').addEventListener('click', onPlatformSave);
+  $('acct-password').addEventListener('keydown', e => { if (e.key === 'Enter') onAccountLogin(); });
 
   // Enter key on new-profile / new-mapping inputs
   $('new-profile-name').addEventListener('keydown', e => {
@@ -788,5 +881,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  switchTab('personal');
+  const bootHash = location.hash.replace('#', '');
+  switchTab(bootHash && $(`tab-${bootHash}`) ? bootHash : 'personal');
 });

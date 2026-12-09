@@ -91,6 +91,7 @@ const KNOWN_ACTIONS = new Set([
   'CHECK_CONTENT_ALIVE','AI_CLASSIFY',
   'LIST_MAPPINGS','SAVE_MAPPING','DELETE_MAPPING',
   'LIST_PROFILES','SET_ACTIVE_PROFILE','CREATE_PROFILE','DELETE_PROFILE','RENAME_PROFILE',
+  'EXT_STATUS','EXT_LOGIN','EXT_LOGOUT',
 ]);
 
 function validateMessage(message) {
@@ -110,6 +111,10 @@ function validateMessage(message) {
   }
   if (message.profileKey !== undefined && (typeof message.profileKey !== 'string' || !/^[a-zA-Z]+$/.test(message.profileKey))) {
     return 'profileKey must be alphabetic';
+  }
+  if (message.action === 'EXT_LOGIN') {
+    if (typeof message.email !== 'string' || message.email.length > 254) return 'email must be a string ≤254 chars';
+    if (typeof message.password !== 'string' || message.password.length > 128) return 'password must be a string ≤128 chars';
   }
   return null; // valid
 }
@@ -173,10 +178,10 @@ async function handleMessage(message, sender) {
     }
 
     // ── Get combined state (active profile + settings + completeness
-    //    + all profiles + custom mappings) — GET_STATE v2
+    //    + all profiles + custom mappings + account) — GET_STATE v2
     case 'GET_STATE': {
-      const [profile, settings, mappings, profiles] = await Promise.all([
-        getProfile(), getSettings(), getMappings(), listProfiles(),
+      const [profile, settings, mappings, profiles, account] = await Promise.all([
+        getProfile(), getSettings(), getMappings(), listProfiles(), getAccount(),
       ]);
       const completeness = getProfileCompleteness(profile);
       const onboarded    = await isOnboarded();
@@ -189,6 +194,9 @@ async function handleMessage(message, sender) {
         mappings,
         profiles:   profiles.profiles,   // [{ id, name, type, icon }]
         activeId:   profiles.activeId,
+        account:    account.signedIn
+          ? { signedIn: true, premium: account.premium, email: account.email, name: account.name, needsRelogin: account.lastReject ? true : undefined }
+          : { signedIn: false, premium: false },
       };
     }
 
@@ -266,6 +274,53 @@ async function handleMessage(message, sender) {
     case 'AI_CLASSIFY': {
       const result = await classifyWithAI(message.labels);
       return result;
+    }
+
+    // ── Extension account / licensing (SaaS integration) ────────
+    case 'EXT_STATUS': {
+      const acct = await getAccount();
+      const settings = await getSettings();
+      return {
+        success: true,
+        account: { ...acct, token: undefined },   // never expose the token to the UI
+        platformUrl: settings.platformUrl,
+      };
+    }
+
+    case 'EXT_LOGIN': {
+      const settings = await getSettings();
+      const url = (settings.platformUrl || '').replace(/\/$/, '');
+      const email = typeof message.email === 'string' ? message.email.trim() : '';
+      const password = typeof message.password === 'string' ? message.password : '';
+      if (!email || !password) return { success: false, error: 'Email and password required.' };
+
+      try {
+        const res = await fetch(`${url}/api/license/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          return { success: false, error: data.error || 'Sign-in failed.', code: data.code };
+        }
+        await saveAccount({
+          token:      data.token,
+          expiresAt:  data.expiresAt,
+          email:      data.user.email,
+          name:       data.user.name,
+          premium:    true,
+          signedInAt: Date.now(),
+        });
+        return { success: true, user: data.user, product: data.product };
+      } catch (err) {
+        return { success: false, error: 'Could not reach the FormPilot platform. Check your connection and the platform URL in settings.' };
+      }
+    }
+
+    case 'EXT_LOGOUT': {
+      await clearAccount();
+      return { success: true };
     }
 
     default:
@@ -360,16 +415,35 @@ async function classifyWithAI(labels) {
 // ─── Core triggers ────────────────────────────────────────────────────────────
 
 async function triggerAutofill(tabId, includeIds) {
-  const [profile, settings, mappings, activeMeta] = await Promise.all([
-    getProfile(), getSettings(), getMappings(), getActiveProfileMeta(),
+  const [profile, settings, mappings, activeMeta, acct] = await Promise.all([
+    getProfile(), getSettings(), getMappings(), getActiveProfileMeta(), getAccount(),
   ]);
 
   if (!settings.autofillEnabled) {
     return { success: false, error: 'Autofill is disabled in settings.' };
   }
 
+  // ── Licensing gate ──────────────────────────────────────────
+  // Free tier: preview + up to 3 fields per fill. Premium: unlimited.
+  const FREE_FILL_LIMIT = 3;
+  let upgradeNeeded = false;
+
   // Inject content script if not already present
   await ensureContentScript(tabId);
+
+  if (!acct.premium) {
+    upgradeNeeded = true;
+    // Discover what would be filled, then cap the selection to 3 fields
+    const scan = await sendToContent(tabId, {
+      action: 'SCAN_FORMS', profile, settings, mappings,
+    });
+    const allIds = (scan?.result?.matched || []).map(f => f.fieldId);
+    if (Array.isArray(includeIds) && includeIds.length > 0) {
+      includeIds = includeIds.slice(0, FREE_FILL_LIMIT);
+    } else {
+      includeIds = allIds.slice(0, FREE_FILL_LIMIT);
+    }
+  }
 
   const result = await sendToContent(tabId, {
     action: 'AUTOFILL',
@@ -378,6 +452,14 @@ async function triggerAutofill(tabId, includeIds) {
     mappings,
     includeIds: Array.isArray(includeIds) ? includeIds : undefined,
   });
+
+  if (upgradeNeeded) {
+    result.upgrade = {
+      needed: true,
+      limit: FREE_FILL_LIMIT,
+      message: `Free preview: filled ${result.filledCount} of 3 allowed fields. Activate Lifetime Access (₹99) for unlimited fills.`,
+    };
+  }
 
   // ── Record history (Feature 7): domain, time, field count,
   //    selected profile, and status. NEVER the filled values.
@@ -502,6 +584,73 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
     updateBadgeForTab(tabId).catch(() => {});
   }
 });
+
+// ─── License revalidation (server-side truth, never local-only) ───────────────
+
+const REVALIDATE_AFTER_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+/**
+ * Re-validates the license token with the platform. The server's answer is
+ * the only source of truth for premium status — a stale local flag is never
+ * trusted past its revalidation window.
+ */
+async function ensureValidLicense() {
+  const acct = await getAccount();
+  if (!acct.signedIn) return { premium: false, reason: 'signed_out' };
+
+  // Token expired by its own claim → drop to free and require re-login
+  if (!tokenFresh(acct.expiresAt)) {
+    await saveAccount({ ...acct, premium: false, stale: true });
+    return { premium: false, reason: 'expired', needsRelogin: true };
+  }
+
+  // Recently validated → keep cached state
+  if (acct.validatedAt && Date.now() - acct.validatedAt < REVALIDATE_AFTER_MS) {
+    return { premium: acct.premium, cached: true };
+  }
+
+  const settings = await getSettings();
+  const url = (settings.platformUrl || '').replace(/\/$/, '');
+  try {
+    const res = await fetch(`${url}/api/license/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: acct.token }),
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (res.ok && data.valid) {
+      await saveAccount({
+        token:      data.token,        // refreshed token
+        expiresAt:  data.expiresAt,
+        email:      data.user.email,
+        name:       data.user.name,
+        premium:    true,
+        validatedAt: Date.now(),
+        signedInAt: acct.signedInAt,
+      });
+      return { premium: true };
+    }
+
+    // 401 expired / 403 suspended / 402 no entitlement — all drop to free
+    await saveAccount({
+      token: null, expiresAt: 0, premium: false,
+      email: acct.email, name: acct.name,
+      lastReject: data.reason || 'rejected',
+    });
+    return { premium: false, reason: data.reason || 'rejected', needsRelogin: true };
+  } catch (_) {
+    // Platform unreachable: keep the existing state until next window —
+    // a paying user should not be cut off by a transient outage, but the
+    // token's own expiry still bounds grace.
+    return { premium: acct.premium, offline: true };
+  }
+}
+
+// Validate on service worker startup…
+ensureValidLicense().catch(() => {});
+// …and every 6 hours while the browser keeps the worker alive.
+setInterval(() => { ensureValidLicense().catch(() => {}); }, REVALIDATE_AFTER_MS);
 
 // ─── Util ─────────────────────────────────────────────────────────────────────
 

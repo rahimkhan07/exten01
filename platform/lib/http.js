@@ -80,15 +80,34 @@ export function secureHeaders(res) {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 }
 
-export function serveStatic(res, urlPath, { requireAuth = null, user = null } = {}) {
-  // Map clean URLs → files
+export function serveStatic(res, urlPath, { requireAuth = null, user = null, statusOverride = null } = {}) {
+  // Map clean URLs → .html files (SPA-style extensionless routing)
   let p = urlPath === '/' ? '/index.html' : urlPath;
   if (p.endsWith('/')) p += 'index.html';
 
-  // Protected pages: served to everyone (client fetches /api/me), but
-  // admin page is gated at the data level, not the file level.
-  const filePath = normalize(join(PUBLIC_DIR, p));
-  if (!filePath.startsWith(PUBLIC_DIR)) { res.writeHead(403).end(); return false; }
+  // If the path has no extension, try appending .html  (e.g. /login → login.html)
+  if (!extname(p)) p += '.html';
+
+  // Resolve to an absolute path, then verify it stays inside PUBLIC_DIR.
+  // normalize() uses the OS separator; compare normalised forms to avoid
+  // slash/backslash mismatches on Windows.
+  const filePath    = normalize(join(PUBLIC_DIR, p));
+  const publicNorm  = normalize(PUBLIC_DIR);
+  if (!filePath.startsWith(publicNorm)) { res.writeHead(403).end(); return false; }
+
+  if (!existsSync(filePath) || !statSync(filePath).isFile()) return false;
+
+  const type   = MIME[extname(filePath)] || 'application/octet-stream';
+  const isHtml = extname(filePath) === '.html';
+  const status = statusOverride ?? 200;
+
+  res.writeHead(status, {
+    'Content-Type': type,
+    'Cache-Control': isHtml ? 'no-cache' : 'public, max-age=3600',
+  });
+  res.end(readFileSync(filePath));
+  return true;
+}
 
   if (!existsSync(filePath) || !statSync(filePath).isFile()) return false;
 

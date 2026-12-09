@@ -67,6 +67,10 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         Mappings
       </button>
+      <button class="nav-item" data-tab="account">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M7 11V7a5 5 0 0110 0v4" stroke="currentColor" stroke-width="2"/></svg>
+        Account
+      </button>
 
       <div class="nav-divider"></div>
 
@@ -463,6 +467,61 @@
       </div>
 
       <div id="mapping-list"></div>
+    </section>
+
+    <!-- ── TAB: ACCOUNT (SaaS licensing) ───────────────────── -->
+    <section class="tab-pane" id="tab-account">
+      <div class="section-intro">
+        <h2 class="section-heading">Account</h2>
+        <p class="section-desc">Sign in with your FormPilot AI account to activate Lifetime Access on this browser</p>
+      </div>
+
+      <!-- Signed-out: login form -->
+      <div id="account-login" style="display:none">
+        <div class="panel account-panel">
+          <h2>Sign in to activate</h2>
+          <p style="margin-bottom:14px">Use the same account you used to purchase FormPilot AI (₹99 Lifetime Access). Don't have an account? <a id="lnk-platform" href="#" target="_blank">Get Lifetime Access</a></p>
+          <div class="account-form">
+            <div class="field-group">
+              <label class="field-label">Email Address</label>
+              <input type="email" class="field-input" id="acct-email" placeholder="you@example.com" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Password</label>
+              <input type="password" class="field-input" id="acct-password" placeholder="Your account password" />
+            </div>
+            <button class="btn-save" id="btn-acct-login" style="width:fit-content">Sign In &amp; Activate</button>
+          </div>
+          <div id="acct-login-msg" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- Signed-in: status -->
+      <div id="account-status" style="display:none">
+        <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+          <div class="stat"><div class="k">Account</div><div class="v" id="st-acct-name" style="font-size:15px">—</div></div>
+          <div class="stat"><div class="k">Email</div><div class="v" id="st-acct-email" style="font-size:15px">—</div></div>
+          <div class="stat"><div class="k">Access</div><div class="v ok" id="st-acct-tier" style="font-size:15px">—</div></div>
+        </div>
+        <div class="panel" style="margin-top:6px">
+          <h2>Extension access</h2>
+          <p id="st-acct-note">FormPilot AI is active on this browser. Your license is re-verified with the platform automatically every few hours.</p>
+          <p style="margin-top:14px">
+            <button class="btn-danger" id="btn-acct-logout">Sign Out</button>
+          </p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Platform connection</h2>
+        <div class="account-form">
+          <div class="field-group">
+            <label class="field-label">Platform URL <span class="field-hint">where your account lives</span></label>
+            <input type="url" class="field-input" id="platform-url" placeholder="https://formpilot.ai" />
+          </div>
+          <button class="btn-save" id="btn-save-platform" style="width:fit-content">Save</button>
+        </div>
+      </div>
     </section>
 
     <!-- ── TAB: SETTINGS ─────────────────────────────────── -->

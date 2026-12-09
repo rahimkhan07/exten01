@@ -87,6 +87,30 @@ async function loadState() {
   renderCompleteness(res.completeness);
   renderProfileSwitcher(res.profiles, res.activeId);
   renderHistoryFooter();
+  renderAccountBanner(res.account);
+}
+
+// ─── Account banner (SaaS) ────────────────────────────────────────────────────
+
+function renderAccountBanner(account) {
+  const free    = $('acct-banner-free');
+  const expired = $('acct-banner-expired');
+  const active  = $('acct-banner-active');
+
+  free.style.display    = 'none';
+  expired.style.display = 'none';
+  active.style.display  = 'none';
+
+  if (!account) return;
+
+  if (account.signedIn && account.premium) {
+    $('acct-email').textContent = account.email || 'Signed in';
+    active.style.display = 'flex';
+  } else if (account.signedIn && !account.premium) {
+    expired.style.display = 'flex';
+  } else {
+    free.style.display = 'flex';
+  }
 }
 
 // ─── Profile switcher (Feature 6) ────────────────────────────────────────────
@@ -404,6 +428,11 @@ function attachListeners() {
       $('btn-autofill-label').textContent = `✓ ${count} Filled`;
       if (res.result) renderScanResult(res.result);
       renderHistoryFooter();
+
+      // Free-tier cap message
+      if (res.upgrade?.needed) {
+        showToast(res.upgrade.message, true);
+      }
     } else {
       showToast(res.error || 'Failed to fill', true);
       $('btn-autofill').disabled = false;
@@ -465,6 +494,16 @@ function attachListeners() {
   });
   $('btn-setup-profile')?.addEventListener('click', () => {
     chrome.tabs.create({ url: chrome.runtime.getURL('src/options/options.html') });
+    window.close();
+  });
+
+  // Account banner buttons
+  $('btn-activate').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/options/options.html#account') });
+    window.close();
+  });
+  $('btn-relogin').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/options/options.html#account') });
     window.close();
   });
 

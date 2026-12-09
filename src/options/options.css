@@ -964,3 +964,18 @@ body {
   cursor: pointer; font-family: inherit;
 }
 .ob-skip:hover { color: var(--text-secondary); }
+
+/* ═══════════════════════════════════════════════════════════
+   ACCOUNT TAB (SaaS)
+   ═══════════════════════════════════════════════════════════ */
+.account-panel { max-width: 560px; }
+.account-form { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
+.account-form .field-group { display: flex; flex-direction: column; gap: 6px; }
+
+.stat {
+  background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 16px;
+}
+.stat .k { color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat .v { margin-top: 6px; font-weight: 700; color: var(--text-primary); }
+.stat .v.ok { color: #22c55e; }

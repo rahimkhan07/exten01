@@ -83,11 +83,8 @@ const server = http.createServer(async (req, res) => {
     // Static site (public pages, SEO files)
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (serveStatic(res, pathname)) return;
-      // SPA-ish fallback → 404 page
-      if (serveStatic(res, '/404.html')) {
-        res.statusCode = 404;
-        return;
-      }
+      // Not found → serve the 404 page with a 404 status
+      if (serveStatic(res, '/404.html', { statusOverride: 404 })) return;
       return json(res, 404, { error: 'Not found' });
     }
 

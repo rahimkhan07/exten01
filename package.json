@@ -5,7 +5,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node test/matcher.test.js && node test/storage.test.js",
+    "test": "node test/matcher.test.js && node test/storage.test.js && node test/platform.test.js",
     "backend": "node backend/server.js",
     "serve-tests": "python -m http.server 8080"
   },
