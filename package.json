@@ -5,9 +5,12 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node test/matcher.test.js && node test/storage.test.js && node test/platform.test.js",
-    "backend": "node backend/server.js",
-    "serve-tests": "python -m http.server 8080"
+    "test":           "node test/matcher.test.js && node test/storage.test.js && node test/platform.test.js",
+    "backend":        "node backend/server.js",
+    "serve-tests":    "python -m http.server 8080",
+    "platform:dev":   "cd platform && vercel dev",
+    "platform:deploy":"cd platform && vercel --prod",
+    "platform:start": "node platform/server.js"
   },
   "engines": {
     "node": ">=18"
