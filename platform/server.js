@@ -1,57 +1,86 @@
 /**
- * FormPilot AI Platform — server entry
- * Zero-dependency Node server: public site + auth + payments + licensing + admin.
+ * FormPilot AI Platform — local development server
+ *
+ * Uses the same route handlers as the Vercel deployment but runs as a
+ * persistent Node http server. The DB layer uses Turso/libSQL with
+ * TURSO_URL=file:./local.db (set in platform/.env or platform/.env.local).
  *
  * Run:    node platform/server.js
  * Health: GET /api/health
  */
+
+// ─── Load platform/.env (dev convenience; no external dependency) ─────────────
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname as _dirname, join as _join } from 'node:path';
+import { fileURLToPath as _ftu } from 'node:url';
+{
+  const root = _dirname(_ftu(import.meta.url));
+  for (const f of ['.env', '.env.local']) {
+    const p = _join(root, f);
+    if (!existsSync(p)) continue;
+    for (const line of readFileSync(p, 'utf8').split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq === -1) continue;
+      const key = t.slice(0, eq).trim();
+      let val = t.slice(eq + 1).trim();
+      if (!val.startsWith('"') && !val.startsWith("'")) {
+        const h = val.indexOf(' #');
+        if (h !== -1) val = val.slice(0, h).trim();
+      }
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
+      if (!(key in process.env)) process.env[key] = val;
+    }
+  }
+}
 import http from 'node:http';
 import { config, validateConfig, PRODUCT } from './lib/config.js';
 import { attachHelpers, serveStatic, json } from './lib/http.js';
-import { db, Users, Entitlements } from './lib/db.js';
+import { db, runMigrations, Users, Entitlements } from './lib/db.js';
 import { hashPassword } from './lib/security.js';
 import { handleAuth } from './routes/auth.js';
 import { handlePayments } from './routes/payments.js';
 import { handleLicense } from './routes/license.js';
 import { handleAdmin } from './routes/admin.js';
 
-// ─── Boot validation ──────────────────────────────────────────────────────────
+// ─── Boot ─────────────────────────────────────────────────────────────────────
 
 const problems = validateConfig();
 if (problems.length) {
-  console.error('\n[FormPilot Platform] Configuration problems:');
+  console.error('\n[FormPilot Platform] Configuration warnings:');
   for (const p of problems) console.error('  ✗ ' + p);
-  if (config.isProd) {
-    console.error('\nRefusing to start in production with an unsafe configuration.\n');
-    process.exit(1);
-  }
+  if (config.isProd) { process.exit(1); }
   console.warn('  (continuing in development mode)\n');
 }
 
-// ─── Admin bootstrap ──────────────────────────────────────────────────────────
+async function bootstrap() {
+  // 1. Migrate schema
+  await runMigrations();
+  console.log('[FormPilot Platform] DB migrations complete.');
 
-function ensureAdmin() {
-  if (!config.adminEmail || !config.adminPassword) {
-    if (config.isProd) console.error('[FormPilot Platform] No admin credentials configured!');
-    return;
-  }
-  const existing = Users.byEmail(config.adminEmail);
-  if (existing) {
-    if (existing.role !== 'admin') {
-      db.prepare("UPDATE users SET role = 'admin', updated_at = ? WHERE id = ?").run(Date.now(), existing.id);
-      console.log(`[FormPilot Platform] Promoted ${config.adminEmail} to admin`);
+  // 2. Admin account
+  if (config.adminEmail && config.adminPassword) {
+    const existing = await Users.byEmail(config.adminEmail);
+    if (existing) {
+      if (existing.role !== 'admin') {
+        await db.execute({
+          sql: "UPDATE users SET role='admin', updated_at=? WHERE id=?",
+          args: [Date.now(), existing.id],
+        });
+        console.log(`[FormPilot Platform] Promoted ${config.adminEmail} to admin.`);
+      }
+    } else {
+      const t = Date.now();
+      const r = await db.execute({
+        sql: 'INSERT INTO users (full_name,email,password_hash,email_verified,role,account_status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)',
+        args: ['Administrator', config.adminEmail, hashPassword(config.adminPassword), 1, 'admin', 'active', t, t],
+      });
+      await Entitlements.ensureRow(Number(r.lastInsertRowid));
+      console.log(`[FormPilot Platform] Admin account ready: ${config.adminEmail}`);
     }
-    return;
   }
-  const t = Date.now();
-  const r = db.prepare(
-    'INSERT INTO users (full_name, email, password_hash, email_verified, role, account_status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)'
-  ).run('Administrator', config.adminEmail, hashPassword(config.adminPassword), 1, 'admin', 'active', t, t);
-  Entitlements.ensureRow(Number(r.lastInsertRowid));
-  console.log(`[FormPilot Platform] Admin account ready: ${config.adminEmail}`);
 }
-
-ensureAdmin();
 
 // ─── Router ───────────────────────────────────────────────────────────────────
 
@@ -60,30 +89,27 @@ const server = http.createServer(async (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
 
   try {
-    // Health
+    // Health check
     if (req.method === 'GET' && pathname === '/api/health') {
       return json(res, 200, {
-        ok: true, product: PRODUCT.name,
-        env: config.env,
+        ok:           true,
+        product:      PRODUCT.name,
+        env:          config.env,
         razorpayMode: config.razorpay.mode,
-        time: new Date().toISOString(),
+        db:           config.db.url,
+        time:         new Date().toISOString(),
       });
     }
 
-    // API routes (order matters; each returns false if unhandled)
-    let handled = await handleLicense(req, res, pathname);
-    if (handled !== false) return;
-    handled = await handlePayments(req, res, pathname);
-    if (handled !== false) return;
-    handled = await handleAdmin(req, res, pathname);
-    if (handled !== false) return;
-    handled = await handleAuth(req, res, pathname);
-    if (handled !== false) return;
+    // API routes — each handler returns false when it doesn't handle the route
+    if (await handleLicense(req, res, pathname)  !== false) return;
+    if (await handlePayments(req, res, pathname) !== false) return;
+    if (await handleAdmin(req, res, pathname)    !== false) return;
+    if (await handleAuth(req, res, pathname)     !== false) return;
 
-    // Static site (public pages, SEO files)
+    // Static site (local only — Vercel CDN handles this in production)
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (serveStatic(res, pathname)) return;
-      // Not found → serve the 404 page with a 404 status
       if (serveStatic(res, '/404.html', { statusOverride: 404 })) return;
       return json(res, 404, { error: 'Not found' });
     }
@@ -95,18 +121,28 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(config.port, () => {
-  console.log(`
-  ██████╗ ███████╗██████╗  ██████╗ ██╗  ██╗██╗██████╗     █████╗
-  ██╔══██╗██╔════╝██╔══██╗██╔═══██╗╚██╗██╔╝██║██╔══██╗   ██╔══██╗
-  ██████╔╝█████╗  ██████╔╝██║   ██║ ╚███╔╝ ██║██████╔╝   ███████║
-  ██╔══██╗██╔══╝  ██╔══██╗██║   ██║  ██╔╝  ██║██╔══██╗   ██╔══██║
-  ██████╔╝███████╗██║  ██║╚██████╔╝██╗  ██╗ ██║██████╔╝██╗██║  ██║
-  ╚═════╝ ╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝ ╚═╝╚═════╝ ╚═╝╚═╝  ╚═╝
+// ─── Start ────────────────────────────────────────────────────────────────────
 
-  FormPilot AI — SaaS Platform | ${PRODUCT.company}
-  http://localhost:${config.port}
-  Razorpay mode: ${config.razorpay.mode}${config.razorpay.keyId ? '' : ' (no keys — sandbox orders)'}
-  Admin: ${config.adminEmail || 'not configured'}
-  `);
+bootstrap().then(() => {
+  server.listen(config.port, () => {
+    console.log(`
+  ██████╗  ███████╗██████╗   ██████╗ ██╗  ██╗██╗██╗         █████╗ ██╗
+  ██╔══██╗ ██╔════╝██╔══██╗ ██╔═══██╗╚██╗██╔╝██║██║        ██╔══██╗██║
+  ██████╔╝ █████╗  ██████╔╝ ██║   ██║ ╚███╔╝ ██║██║        ███████║██║
+  ██╔══██╗ ██╔══╝  ██╔══██╗ ██║   ██║  ██╔╝  ██║██║        ██╔══██║██║
+  ██║  ██║ ███████╗██║  ██║  ╚██████╔╝██╗  ██╗ ██║███████╗██║  ██║██║
+  ╚═╝  ╚═╝ ╚══════╝╚═╝  ╚═╝   ╚═════╝ ╚═╝  ╚═╝ ╚═╝╚══════╝╚═╝  ╚═╝╚═╝
+
+  FormPilot AI — SaaS Platform  |  ${PRODUCT.company}
+  ─────────────────────────────────────────────────────
+  Local:        http://localhost:${config.port}
+  Razorpay:     ${config.razorpay.mode}${config.razorpay.keyId ? '' : ' (no keys — sandbox)'}
+  Database:     ${config.db.url}
+  Admin:        ${config.adminEmail || '(not configured)'}
+  ─────────────────────────────────────────────────────
+`);
+  });
+}).catch(err => {
+  console.error('[FormPilot Platform] Bootstrap failed:', err);
+  process.exit(1);
 });
