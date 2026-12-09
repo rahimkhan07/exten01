@@ -1,0 +1,11 @@
+# Do not upload the Chrome extension source or local test artefacts
+../src/
+../test/
+../backend/
+../make_icons.py
+../platform/data/
+*.db
+.env
+.env.local
+platform/.env
+platform/.env.local

@@ -1,2 +1,3 @@
-2026/12/08-18:13:20.234 41a4 Creating DB c:\node\exten01\.chrome-profile\Default\GCM Store\Encryption since it was missing.
-2026/12/08-18:13:20.482 41a4 Reusing MANIFEST c:\node\exten01\.chrome-profile\Default\GCM Store\Encryption/MANIFEST-000001
+2026/12/08-18:35:19.459 12244 Reusing MANIFEST c:\node\exten01\.chrome-profile\Default\GCM Store\Encryption/MANIFEST-000001
+2026/12/08-18:35:19.461 12244 Recovering log #3
+2026/12/08-18:35:19.462 12244 Reusing old log c:\node\exten01\.chrome-profile\Default\GCM Store\Encryption/000003.log 

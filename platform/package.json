@@ -1,0 +1,19 @@
+{
+  "name": "formpilot-ai-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FormPilot AI SaaS platform — Vercel serverless",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "build:platform": "echo 'static site in platform/public — nothing to build'",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "nodemailer": "^6.10.1"
+  }
+}

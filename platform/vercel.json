@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+
+  "buildCommand": "npm run build:platform",
+  "outputDirectory": "platform/public",
+  "installCommand": "npm install",
+  "framework": null,
+
+  "rewrites": [
+    { "source": "/api/health",                "destination": "/api/health" },
+    { "source": "/api/auth/register",         "destination": "/api/auth/register" },
+    { "source": "/api/auth/login",            "destination": "/api/auth/login" },
+    { "source": "/api/auth/logout",           "destination": "/api/auth/logout" },
+    { "source": "/api/auth/me",               "destination": "/api/auth/me" },
+    { "source": "/api/auth/verify",           "destination": "/api/auth/verify" },
+    { "source": "/api/auth/forgot",           "destination": "/api/auth/forgot" },
+    { "source": "/api/auth/reset",            "destination": "/api/auth/reset" },
+    { "source": "/api/auth/delete",           "destination": "/api/auth/delete" },
+    { "source": "/api/pay/create-order",      "destination": "/api/pay/create-order" },
+    { "source": "/api/pay/verify",            "destination": "/api/pay/verify" },
+    { "source": "/api/pay/sandbox-complete",  "destination": "/api/pay/sandbox-complete" },
+    { "source": "/api/license/login",         "destination": "/api/license/login" },
+    { "source": "/api/license/validate",      "destination": "/api/license/validate" },
+    { "source": "/api/admin/setup",           "destination": "/api/admin/setup" },
+    { "source": "/api/admin/stats",           "destination": "/api/admin/stats" },
+    { "source": "/api/admin/payments",        "destination": "/api/admin/payments" },
+    { "source": "/api/admin/audit",           "destination": "/api/admin/audit" },
+    { "source": "/api/admin/users/:path*",    "destination": "/api/admin/users/:path*" },
+    { "source": "/api/admin/users",           "destination": "/api/admin/users" },
+    { "source": "/webhooks/razorpay",         "destination": "/api/webhooks/razorpay" },
+
+    { "source": "/login",           "destination": "/login.html" },
+    { "source": "/register",        "destination": "/register.html" },
+    { "source": "/dashboard",       "destination": "/dashboard.html" },
+    { "source": "/admin",           "destination": "/admin.html" },
+    { "source": "/verify",          "destination": "/verify.html" },
+    { "source": "/forgot-password", "destination": "/forgot-password.html" },
+    { "source": "/reset-password",  "destination": "/reset-password.html" },
+    { "source": "/privacy",         "destination": "/privacy.html" },
+    { "source": "/terms",           "destination": "/terms.html" },
+    { "source": "/refund",          "destination": "/refund.html" },
+    { "source": "/about",           "destination": "/about.html" },
+    { "source": "/contact",         "destination": "/contact.html" }
+  ],
+
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Cache-Control",          "value": "no-store" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options",        "value": "DENY" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy",        "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ],
+
+  "functions": {
+    "platform/api/**/*.js": {
+      "runtime":    "nodejs22.x",
+      "maxDuration": 30
+    },
+    "platform/api/webhooks/razorpay.js": {
+      "runtime":    "nodejs22.x",
+      "maxDuration": 30
+    }
+  }
+}

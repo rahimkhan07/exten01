@@ -1,112 +1,75 @@
 /**
  * FormPilot AI Platform — configuration
- * All secrets come from the environment (platform/.env), never from code.
+ * Vercel-compatible: reads env vars from process.env only.
+ * Local development: set variables in platform/.env.local and
+ * point your local dev runner (e.g. `vercel dev`) at it.
+ * The manual .env loader has been removed — use `vercel dev` or
+ * dotenv-cli for local runs.
  */
-import { readFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-// ─── .env loader (no dependencies) ──────────────────────────────────────────
-const envPath = join(__dirname, '..', '.env');
-if (existsSync(envPath)) {
-  for (const line of readFileSync(envPath, 'utf8').split(/\r?\n/)) {
-    const t = line.trim();
-    if (!t || t.startsWith('#')) continue;
-    const eq = t.indexOf('=');
-    if (eq === -1) continue;
-    const key = t.slice(0, eq).trim();
-    let val = t.slice(eq + 1).trim();
-    // strip unquoted inline comments: KEY=value  # comment
-    if (!val.startsWith('"') && !val.startsWith("'")) {
-      const hash = val.indexOf(' #');
-      if (hash !== -1) val = val.slice(0, hash).trim();
-    }
-    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-      val = val.slice(1, -1);
-    }
-    if (!(key in process.env)) process.env[key] = val;
-  }
-}
 
 // ─── Product constants ────────────────────────────────────────────────────────
 
 export const PRODUCT = {
-  name:      'FormPilot AI',
-  company:   'NAK Digital',
-  productId: 'formpilot-ai-lifetime',
-  planName:  'Lifetime Access',
+  name:        'FormPilot AI',
+  company:     'NAK Digital',
+  productId:   'formpilot-ai-lifetime',
+  planName:    'Lifetime Access',
   amountPaise: 9900,            // ₹99.00
-  currency:  'INR',
+  currency:    'INR',
 };
 
-const requiredInProd = () => process.env.NODE_ENV === 'production';
+const e = process.env;
 
 export const config = {
-  env:        process.env.NODE_ENV || 'development',
-  isProd:     requiredInProd(),
-  port:       Number(process.env.PLATFORM_PORT || process.env.PORT || 8788),
-  appUrl:     process.env.APP_URL || 'http://localhost:8788',
+  env:    e.NODE_ENV || 'development',
+  isProd: e.NODE_ENV === 'production',
+  port:   Number(e.PLATFORM_PORT || e.PORT || 8788),
+  appUrl: e.APP_URL || 'http://localhost:3000',
 
-  dbPath:     process.env.DB_PATH || join(__dirname, '..', 'data', 'formpilot.db'),
+  // Turso / libSQL (replaces node:sqlite)
+  db: {
+    url:       e.TURSO_URL       || 'file:./local.db',
+    authToken: e.TURSO_AUTH_TOKEN || '',
+  },
 
-  // Secrets
-  sessionSecret: process.env.SESSION_SECRET || '',
-  licenseSecret: process.env.LICENSE_SECRET || '',
+  sessionSecret: e.SESSION_SECRET || 'dev-session-secret-change-in-production',
+  licenseSecret: e.LICENSE_SECRET || 'dev-license-secret-change-in-production',
 
-  // Razorpay
   razorpay: {
-    keyId:      process.env.RAZORPAY_KEY_ID || '',
-    keySecret:  process.env.RAZORPAY_KEY_SECRET || '',
-    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
-    // 'live' | 'test' — with keys absent we operate in sandbox (order creation
-    // is simulated and ONLY allowed when mode is 'test').
-    mode:       process.env.RAZORPAY_MODE || 'test',
+    keyId:         e.RAZORPAY_KEY_ID         || '',
+    keySecret:     e.RAZORPAY_KEY_SECRET      || '',
+    webhookSecret: e.RAZORPAY_WEBHOOK_SECRET  || '',
+    mode:          e.RAZORPAY_MODE            || 'test',
   },
 
-  // Admin bootstrap
-  adminEmail:    process.env.ADMIN_EMAIL || '',
-  adminPassword: process.env.ADMIN_PASSWORD || '',
+  adminEmail:    e.ADMIN_EMAIL    || '',
+  adminPassword: e.ADMIN_PASSWORD || '',
 
-  // SMTP (optional — falls back to console in dev)
   smtp: {
-    host:     process.env.SMTP_HOST || '',
-    port:     Number(process.env.SMTP_PORT || 587),
-    user:     process.env.SMTP_USER || '',
-    pass:     process.env.SMTP_PASS || '',
-    from:     process.env.SMTP_FROM || 'FormPilot AI <no-reply@formpilot.ai>',
+    host: e.SMTP_HOST || '',
+    port: Number(e.SMTP_PORT || 587),
+    user: e.SMTP_USER || '',
+    pass: e.SMTP_PASS || '',
+    from: e.SMTP_FROM || 'FormPilot AI <no-reply@formpilot.ai>',
   },
 
-  // Extension licensing
-  licenseTtlDays: Number(process.env.LICENSE_TTL_DAYS || 7),
+  licenseTtlDays: Number(e.LICENSE_TTL_DAYS || 7),
 };
 
-// ─── Validation at boot ───────────────────────────────────────────────────────
+// ─── Validation ───────────────────────────────────────────────────────────────
 
 export function validateConfig() {
-  const problems = [];
+  const p = [];
   if (config.isProd) {
-    if (!config.sessionSecret || config.sessionSecret.length < 32) {
-      problems.push('SESSION_SECRET must be set (≥32 chars) in production');
-    }
-    if (!config.licenseSecret || config.licenseSecret.length < 32) {
-      problems.push('LICENSE_SECRET must be set (≥32 chars) in production');
-    }
+    if (!config.sessionSecret || config.sessionSecret.length < 32) p.push('SESSION_SECRET must be ≥32 chars');
+    if (!config.licenseSecret || config.licenseSecret.length < 32) p.push('LICENSE_SECRET must be ≥32 chars');
     if (config.razorpay.mode === 'live') {
-      if (!config.razorpay.keyId || !config.razorpay.keySecret) {
-        problems.push('RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET required for live mode');
-      }
-      if (!config.razorpay.webhookSecret) {
-        problems.push('RAZORPAY_WEBHOOK_SECRET required for live mode');
-      }
+      if (!config.razorpay.keyId || !config.razorpay.keySecret) p.push('RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET required');
+      if (!config.razorpay.webhookSecret) p.push('RAZORPAY_WEBHOOK_SECRET required');
     } else {
-      // Refuse to run "sandbox" in production — no simulated payments in prod
-      problems.push('RAZORPAY_MODE must be "live" in production (test/sandbox payments are development-only)');
+      p.push('RAZORPAY_MODE must be "live" in production');
     }
-    if (!config.adminEmail || !config.adminPassword) {
-      problems.push('ADMIN_EMAIL / ADMIN_PASSWORD required to bootstrap the admin account');
-    }
+    if (!config.db.url || config.db.url.startsWith('file:')) p.push('TURSO_URL required in production (must be a remote wss:// URL)');
   }
-  return problems;
+  return p;
 }
